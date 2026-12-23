@@ -1,0 +1,64 @@
+
+Import: Release 23.26.4.0.0 - Production on Mon Dec 21 23:52:47 2026
+Version 23.26.4.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Master table "SYSTEM"."SYS_IMPORT_FULL_01" successfully loaded/unloaded
+Starting "SYSTEM"."SYS_IMPORT_FULL_01":  system/********@localhost:1521/FREEPDB1 parfile=/tmp/dp_12473.par directory=DATA_PUMP_DIR dumpfile=trazia_20261221_2350.dmp logfile=restaurar_trazia_20261221_2350.log 
+Processing object type SCHEMA_EXPORT/USER
+Processing object type SCHEMA_EXPORT/SYSTEM_GRANT
+Processing object type SCHEMA_EXPORT/ROLE_GRANT
+Processing object type SCHEMA_EXPORT/DEFAULT_ROLE
+Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA
+Processing object type SCHEMA_EXPORT/PASSWORD_HISTORY
+Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA/LOGREP
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+. . imported "TRAZIA_OWNER"."MV_CONSUMO_DIARIO_ESTACION"  343.9 KB    8831 rows
+. . imported "TRAZIA_OWNER"."TIPO_ALERTA"                  7.5 KB       7 rows
+. . imported "TRAZIA_OWNER"."PERSONA"                    137.7 KB    1067 rows
+. . imported "TRAZIA_OWNER"."REGLA_DETECCION"               13 KB      10 rows
+. . imported "TRAZIA_OWNER"."HUELLA_DIGITAL"             127.8 KB    1067 rows
+. . imported "TRAZIA_OWNER"."SURTIDOR"                    11.1 KB      57 rows
+. . imported "TRAZIA_OWNER"."PROPIEDAD_VEHICULO"          64.8 KB    1506 rows
+. . imported "TRAZIA_OWNER"."ESTACION"                    12.7 KB      20 rows
+. . imported "TRAZIA_OWNER"."ALERTA"                     206.6 KB    1114 rows
+. . imported "TRAZIA_OWNER"."TIPO_VEHICULO"                7.7 KB       4 rows
+. . imported "TRAZIA_OWNER"."SOLICITUD_DESBLOQUEO"        77.6 KB     404 rows
+. . imported "TRAZIA_OWNER"."HISTORIAL"                      8 MB   71365 rows
+. . imported "TRAZIA_OWNER"."CARGA"                        5.5 MB   66920 rows
+. . imported "TRAZIA_OWNER"."MUNICIPIO"                    6.2 KB       9 rows
+. . imported "TRAZIA_OWNER"."RECEPCION_COMBUSTIBLE"       36.4 KB     468 rows
+. . imported "TRAZIA_OWNER"."COMBUSTIBLE"                    8 KB       3 rows
+. . imported "TRAZIA_OWNER"."FUNCIONARIO"                 14.7 KB      62 rows
+. . imported "TRAZIA_OWNER"."SUBVENCION_COMBUSTIBLE"        10 KB       3 rows
+. . imported "TRAZIA_OWNER"."VEHICULO"                   178.5 KB    1506 rows
+Processing object type SCHEMA_EXPORT/TABLE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/TABLE/COMMENT
+Processing object type SCHEMA_EXPORT/TABLE/IDENTITY_COLUMN
+Processing object type SCHEMA_EXPORT/PACKAGE/PACKAGE_SPEC
+Processing object type SCHEMA_EXPORT/PACKAGE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/FUNCTION/FUNCTION
+Processing object type SCHEMA_EXPORT/FUNCTION/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/PROCEDURE/PROCEDURE
+Processing object type SCHEMA_EXPORT/PROCEDURE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/PACKAGE/COMPILE_PACKAGE/PACKAGE_SPEC/ALTER_PACKAGE_SPEC
+Processing object type SCHEMA_EXPORT/FUNCTION/ALTER_FUNCTION
+Processing object type SCHEMA_EXPORT/PROCEDURE/ALTER_PROCEDURE
+Processing object type SCHEMA_EXPORT/VIEW/VIEW
+Processing object type SCHEMA_EXPORT/VIEW/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/PACKAGE/PACKAGE_BODY
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/FUNCTIONAL_INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/FUNCTIONAL_INDEX/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/TRIGGER
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/MATERIALIZED_VIEW
+Processing object type SCHEMA_EXPORT/POST_SCHEMA/PROCOBJ/SCHEDULER
+Job "SYSTEM"."SYS_IMPORT_FULL_01" successfully completed at Mon Dec 21 23:53:21 2026 elapsed 0 00:00:31
+

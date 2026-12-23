@@ -1,0 +1,135 @@
+PRUEBAS DE BASE DE DATOS TRAZIA - 21/12/2026 23:49  (localhost:1521/FREEPDB1)
+
+== 0. Estado inicial (conteos antes de las pruebas) ==
+   alerta=1,109, carga=66,915, combustible=3, estacion=20, funcionario=62, historial=71,347, huella_digital=1,067, municipio=9, mv_consumo_diario_estacion=8,829, persona=1,067, propiedad_vehiculo=1,506, recepcion_combustible=468, regla_deteccion=10, solicitud_desbloqueo=403, subvencion_combustible=3, surtidor=57, tipo_alerta=7, tipo_vehiculo=4, vehiculo=1,506
+
+== 1. Datos cargados ==
+OK    persona: 1,067 filas (minimo 1,000)
+OK    vehiculo: 1,506 filas (minimo 1,500)
+OK    estacion: 20 filas (minimo 20)
+OK    carga: 66,915 filas (minimo 50,000)
+OK    historia de 6.0 meses
+OK    todos los objetos del esquema VALIDOS (la vista materializada se refresca a pedido)
+
+== 1b. Modelo corregido (auditoria critica) ==
+OK    FUNCIONARIO ya no tiene la columna obsoleta clave_hash (la clave es la de Oracle)
+OK    HISTORIAL: todos los registros tienen fecha_evento
+OK    HISTORIAL: los datos historicos guardan la fecha del evento (distinta de la fecha de auditoria) -> 67,897 registros
+OK    HISTORIAL: fecha_evento de cada alta de carga = fecha_hora de la carga
+OK    HISTORIAL polimorfico: ningun registro apunta a una fila que no existe
+OK    RECEPCION: saldo inicial y conteo fisico sin placa de cisterna -> (110, 110)
+OK    RECEPCION de cisterna sin placa: rechazada por ck_recepcion_cisterna -> ORA-02290: check constraint (TRAZIA_OWNER.CK_RECEPCION_CISTERNA) violated
+
+== 2. Seguridad (minimo privilegio) ==
+OK    EMPLEADO no puede insertar directo en CARGA -> ORA-41900: missing INSERT privilege on "TRAZIA_OWNER"."CARGA"
+OK    EMPLEADO no puede cambiar ALERTA -> ORA-41900: missing UPDATE privilege on "TRAZIA_OWNER"."ALERTA"
+OK    AUDITORIA no ve la tabla PERSONA (datos personales) -> ORA-00942: table or view "TRAZIA_OWNER"."PERSONA" does not exist
+OK    AUDITORIA ve el CI enmascarado -> ('22****71',)
+OK    EMPLEADO lee PERSONA (lectura auditada por pol_trazia_lectura_sensible) -> 1067
+OK    cuenta del PORTAL no lee tablas (solo pkg_portal) -> ORA-00942: table or view "TRAZIA_OWNER"."CARGA" does not exist
+OK    cuenta duena TRAZIA_OWNER bloqueada -> ORA-28000: The account is locked; login denied.
+OK    SYSTEM no tiene roles de TRAZIA
+OK    existen exactamente 5 roles ROL_* -> 5
+OK    ROL_DBA_TRAZIA ya no tiene SELECT_CATALOG_ROLE (permisos puntuales)
+OK    ROL_DBA_TRAZIA tiene SELECT puntual sobre las vistas de monitoreo -> 16
+OK    politica de claves: rechaza clave debil al crear personal -> ORA-20041: La clave debe tener al menos 9 caracteres: 2 mayusculas, 2 minusculas, 2 numeros y 2 simbolos (sin comillas).
+OK    HISTORIAL inmutable (ni SYSTEM puede modificarlo) -> ORA-20030: RA-06: Violación de seguridad. Los registros de auditoría en HISTORIAL son inmutables.
+OK    SUPERVISOR no puede borrar HISTORIAL -> ORA-41900: missing DELETE privilege on "TRAZIA_OWNER"."HISTORIAL"
+OK    AUDITORIA no puede borrar la auditoria de Oracle -> ORA-00942: table or view does not exist
+OK    AUDITORIA puede LEER la auditoria de Oracle -> (1833,)
+
+== 3. Motor de deteccion: cualquier alerta bloquea ==
+   vehiculo de prueba 1001-TBA (tanque 44.0 L), conductor CI 2100791
+OK    huella equivocada: carga rechazada -> ORA-20016: La huella no coincide con ninguna huella activa de la persona con CI 2100791. Carga rechazada.
+OK    empleado no registra en surtidor de otra estacion -> ORA-20002: Solo puede registrar cargas en los surtidores de su estacion.
+OK    carga normal con huella: VALIDA -> carga 66916 VALIDA
+OK    carga mayor al tanque: BLOQUEADA -> carga 66917 BLOQUEADA: RD-01 Volumen diario por vehiculo (detectado 68.2, umbral 63)|RD-04 Porcentaje de tanque acumulado (detectado 155, umbral 150)|RD-06 Carga mayor al tanque (detectado 125, umbral 105)
+OK      alerta RD-06 generada -> RD-01 Volumen diario por vehiculo (detectado 68.2, umbral 63)|RD-04 Porcentaje de tanque acumulado (detectado 155, umbral 150)|RD-06 Carga mayor al tanque (detectado 125, umbral 105)
+OK      el vehiculo queda BLOQUEADO -> BLOQUEADO
+OK    vehiculo bloqueado: siguiente carga rechazada -> ORA-20010: RN-06: El vehículo 1001-TBA esta en estado BLOQUEADO (Alerta #1110 RD-01: Volumen diario por vehiculo). Carga rechazada. Puede pedir el desbloqueo en el portal.
+OK    portal: clave incorrecta no entra
+OK    portal: crear/recuperar cuenta con CI + nacimiento + celular y entrar -> 17
+OK    portal: un hash con formato invalido es rechazado -> ORA-20064: Formato de clave no valido.
+OK    portal: entra tambien con el correo
+OK    portal: datos que no coinciden -> mensaje generico -> ORA-20060: Los datos no coinciden con una persona registrada. Verifique o acuda a su estacion.
+OK    portal: solicitud de desbloqueo creada -> 404
+OK    supervisor aprueba: vehiculo ACTIVO de nuevo -> ACTIVO
+OK    supervisor de otra estacion no toca esa alerta -> ORA-20003: Solo puede actuar sobre cargas, alertas y bloqueos de su estacion.
+OK    Cochabamba -> Santa Cruz en segundos: BLOQUEADA por RD-05 -> RD-05 Desplazamiento imposible (detectado 1150164, umbral 120)
+OK    bidones 40 L + 30 L: segunda BLOQUEADA (RD-07) y persona BLOQUEADA -> VALIDA/BLOQUEADA/BLOQUEADO RD-07 Volumen en bidones por persona (detectado 70, umbral 60)
+
+== 4. PL/SQL analitico ==
+OK    fn_consumo_acumulado y fn_diferencia_esperado_real responden -> (1899.16, 30.38)
+OK    fn_clasificar_alerta clasifica -> ('ALTA',)
+OK    pr_reporte_estadistico devuelve filas -> 56 filas
+OK    pr_analizar_historial (desviacion >= 50%) -> 41 vehiculos
+OK    pr_generar_alertas_exceso (RD-09) ejecuta -> 0 alertas nuevas
+OK    vw_consumo_propietario tiene datos -> 1005
+OK    mv_consumo_diario_estacion tiene datos -> 8829
+OK    vw_kpi01_esperado_real tiene datos -> 4
+OK    vw_kpi02_doble_tanque tiene datos -> 4
+OK    vw_kpi03_consumo_cilindrada tiene datos -> 5
+OK    vw_kpi04_balance_volumetrico tiene datos -> 57
+OK    vw_kpi05_rendimiento_estacion tiene datos -> 20
+OK    vw_kpi06_autonomia tiene datos -> 57
+OK    vw_kpi07_carga_cruzada tiene datos -> 28
+OK    vw_kpi08_concentracion tiene datos -> 4
+OK    vw_kpi09_atencion_solicitudes tiene datos -> 7
+OK    vw_kpi10_anomalias_regla tiene datos -> 10
+OK    vw_kpi11_horario tiene datos -> 168
+OK    vw_kpi12_gestion_alertas tiene datos -> 3
+
+== 5. Auditoria de Oracle (Unified Auditing) ==
+OK    inicio de sesion con clave incorrecta es rechazado -> ORA-01017: invalid credential or not authorized; logon denied
+OK    6 politicas de auditoria de TRAZIA activas -> 6
+OK    POL_TRAZIA_SESIONES: action_name = 'LOGON' -> 39 registros
+OK    POL_TRAZIA_SESIONES: action_name = 'LOGON' AND dbusername = 'TRAZIA_PORTAL' -> 5 registros
+OK    POL_TRAZIA_LECTURA_SENSIBLE: object_name = 'VW_PERSONA_ENMASCARADA' AND dbusername = 'AUDITOR1' -> 4 registros
+OK    POL_TRAZIA_LECTURA_SENSIBLE: object_name = 'PERSONA' AND action_name = 'SELECT' -> 198 registros
+OK    POL_TRAZIA_SESIONES: action_name = 'LOGOFF' -> 32 registros
+OK    POL_TRAZIA_LOGON_FALLIDO: return_code = 1017 -> 4 registros
+OK    POL_TRAZIA_DML_CRITICOS: object_name = 'CARGA' AND action_name = 'INSERT' -> 14 registros
+OK    POL_TRAZIA_DML_CRITICOS: object_name = 'SOLICITUD_DESBLOQUEO' -> 4 registros
+OK    POL_TRAZIA_ADMIN: object_name = 'PKG_SUPERVISION' -> 6 registros
+
+== 6. Monitoreo (como ADMIN_BD) ==
+OK    DBA lee V$OSSTAT (CPU/RAM del servidor)
+OK    DBA lee V$SYSMETRIC
+OK    DBA lee V$SESSION
+OK    DBA lee DBA_TABLESPACE_USAGE_METRICS
+OK    DBA lee V$SQLAREA (top SQL)
+OK    DBA lee V$SYSTEM_EVENT (esperas)
+OK    DBA lee V$CON_SYSMETRIC (metricas de la PDB)
+OK    DBA lee V$IOSTAT_FILE (I/O por tipo de archivo)
+OK    DBA lee V$RESOURCE_LIMIT (concurrencia)
+OK    DBA lee DBA_DATA_FILES (volumen)
+OK    DBA lee V$LOG (redo)
+OK    DBA de TRAZIA no lee otras vistas del diccionario (DBA_USERS): minimo privilegio -> ORA-00942: table or view "SYS"."DBA_USERS" does not exist
+OK    SUPERVISOR no lee las vistas de monitoreo -> ORA-00942: table or view "SYS"."V_$SESSION" does not exist
+
+== 7. Rendimiento: indice idx_carga_fecha (cargas por fecha) ==
+   Consulta medida (la pantalla de inicio la ejecuta en cada visita: cargas y litros de HOY en la red):
+   SELECT COUNT(*), NVL(SUM(cantidad_litros), 0) FROM carga WHERE fecha_hora >= CAST(TRUNC(SYSDATE) - 1 AS TIMESTAMP)
+   tabla CARGA: 66,920 filas
+   SIN indice: 2.381 ms por consulta (promedio de 200)
+      | Id  | Operation          | Name  | Rows  | Cost (%CPU)|
+      |   0 | SELECT STATEMENT   |       |     1 |   242   (2)|
+      |   1 |  SORT AGGREGATE    |       |     1 |            |
+      |   2 |   TABLE ACCESS FULL| CARGA |   709 |   242   (2)|
+   CON indice: 0.239 ms por consulta (promedio de 200)
+      | Id  | Operation                            | Name            | Rows  | Cost (%CPU)|
+      |   0 | SELECT STATEMENT                     |                 |     1 |    13   (0)|
+      |   1 |  SORT AGGREGATE                      |                 |     1 |            |
+      |   2 |   TABLE ACCESS BY INDEX ROWID BATCHED| CARGA           |   726 |    13   (0)|
+      |   3 |    INDEX RANGE SCAN                  | IDX_CARGA_FECHA |   726 |     3   (0)|
+OK    con el indice la consulta es mas rapida (2.381 -> 0.239 ms, 10.0 veces)
+
+   Vista materializada vs calculo directo (cargas y litros por estacion, 30 dias):
+   directo sobre CARGA: 8.85 ms por consulta
+   vista materializada: 0.87 ms por consulta
+
+== 8. Estado final (lo que dejaron las pruebas) ==
+   filas agregadas por las pruebas: alerta +5, carga +5, historial +16, solicitud_desbloqueo +1
+   cargas: 66,915 antes -> 66,920 despues
+
+RESULTADO: TODAS LAS PRUEBAS OK

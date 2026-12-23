@@ -1,0 +1,20 @@
+VALIDACION DE LOS 12 KPI - 21/12/2026 23:50
+Cada fila compara la vista del KPI con un calculo independiente sobre las tablas base.
+La tolerancia solo cubre el redondeo que hace la vista.
+
+KPI  Comparacion                                             Vista        Control     Dif.  Resultado
+K01  litros reales de 30 dias (vehiculos)               522,269.00     522,268.56     0.44  OK
+K02  vehiculos con cargas                                 1,505.00       1,505.00     0.00  OK
+K03  vehiculos con cargas validas                         1,504.00       1,504.00     0.00  OK
+K04  litros ingresados (saldo inicial + recepciones)   4,613,500.00   4,613,500.00     0.00  OK
+K04  litros despachados (cargas validas)              3,259,590.69   3,259,590.69     0.00  OK
+K05  litros validos de 30 dias en la red                527,228.00     527,227.31     0.69  OK
+K06  despacho de 14 dias (promedio x 14)                247,520.00     247,548.58   -28.58  OK
+K07  pares vehiculo-semana activos                       38,831.00      38,831.00     0.00  OK
+K08  suma de porcentajes (debe ser 100)                     100.00         100.00     0.00  OK
+K09  solicitudes de desbloqueo                              404.00         404.00     0.00  OK
+K10  alertas por regla                                    1,114.00       1,114.00     0.00  OK
+K11  cargas por hora y dia                               66,920.00      66,920.00     0.00  OK
+K12  alertas pendientes                                     131.00         131.00     0.00  OK
+
+RESULTADO: LOS 12 KPI COINCIDEN CON LAS TABLAS BASE

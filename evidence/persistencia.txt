@@ -1,0 +1,5 @@
+PRUEBA DE PERSISTENCIA - 21/12/2026 23:54
+Pasos: docker compose stop ; docker compose rm -f (borra los contenedores trazia-oracle y trazia-app) ; docker compose up -d
+El volumen trazia_oradata no se borra.
+Resultado: cargas antes = 66.920 ; cargas despues de recrear los contenedores = 66.920 ; la web responde 200.
+RESULTADO: OK (los datos sobreviven a borrar y recrear los contenedores)

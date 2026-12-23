@@ -1,0 +1,52 @@
+PRUEBAS DE LA WEB TRAZIA - 21/12/2026 23:49  (http://localhost:5000)
+
+== Pantalla de acceso y seguridad HTTP ==
+OK    GET /login responde 200 -> 200
+OK    diseño TRAZIA: logo, foto y botones del diseño
+OK    cabecera Content-Security-Policy -> default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'
+OK    cabecera X-Frame-Options -> DENY
+OK    cabecera X-Content-Type-Options -> nosniff
+OK    cabecera Referrer-Policy -> same-origin
+OK    foto de la estacion disponible -> 200
+OK    POST sin token CSRF es rechazado (400) -> 400
+OK    clave incorrecta: mensaje generico
+OK    usuario inexistente: el MISMO mensaje (no revela si existe)
+OK    sin sesion, /indicadores redirige al inicio de sesion -> 302
+
+== Recorrido de pantallas por rol (sin errores 500) ==
+OK    ADMIN_BD (usuario): inicia sesion -> 200
+OK       16 pantallas del menu sin error -> /, /admin, /alertas, /cargas, /cargas/nueva, /dashboard, /estaciones, /historial, /indicadores, /monitoreo, /personal, /personas, /reglas, /reportes, /solicitudes, /vehiculos
+OK       dashboard: 12 indicadores, 4 integrantes
+OK       monitoreo: CPU, RAM, tablespaces, esperas y SQL
+OK       monitoreo: volumen, E/S de disco, concurrencia y SQL más lentos -> 200
+OK       historial muestra fecha del evento y fecha de auditoría -> 200
+OK       detalle de alerta -> 200
+OK       exportar CSV -> 200
+OK    SUP_SOPOCACHI (correo): inicia sesion -> 200
+OK       13 pantallas del menu sin error -> /, /alertas, /cargas, /cargas/nueva, /dashboard, /estaciones, /historial, /indicadores, /personas, /reglas, /reportes, /solicitudes, /vehiculos
+OK    EMP_CALACALA (celular): inicia sesion -> 200
+OK       6 pantallas del menu sin error -> /, /alertas, /cargas, /cargas/nueva, /personas, /vehiculos
+OK    EST_SOPOCACHI: inicia sesion -> 200
+OK       11 pantallas del menu sin error -> /, /admin, /alertas, /cargas, /dashboard, /estaciones, /indicadores, /personas, /reportes, /solicitudes, /vehiculos
+OK    AUDITOR1: inicia sesion -> 200
+OK       8 pantallas del menu sin error -> /, /alertas, /cargas, /historial, /indicadores, /personas, /reportes, /solicitudes
+OK       auditoria NO entra a monitoreo -> 200
+OK    SUP_CALACALA: inicia sesion -> 200
+OK       13 pantallas del menu sin error -> /, /alertas, /cargas, /cargas/nueva, /dashboard, /estaciones, /historial, /indicadores, /personas, /reglas, /reportes, /solicitudes, /vehiculos
+OK    total de errores 500 en todas las pantallas = 0
+
+== Portal del usuario ==
+OK    usuario de demostracion entra con su CI y ve su portal -> 200
+OK    al entrar, su clave antigua (SHA-256) se migro a PBKDF2-SHA256 -> P3$pbkdf2_sha256$600000$
+OK    vuelve a entrar con la clave ya migrada -> 200
+OK    clave mala con hash PBKDF2: mensaje generico -> 200
+OK    entra tambien con su correo -> 200
+OK    crear cuenta con datos que no coinciden: rechazado con mensaje generico
+OK    crear cuenta nueva (CI + nacimiento + celular) -> 200
+OK    entra con su celular y la clave nueva -> 200
+OK    la cuenta nueva guarda la clave con PBKDF2-SHA256 (600.000 iteraciones) -> P3$pbkdf2_sha256$600000$wbl0
+
+== Limite de intentos de inicio de sesion ==
+OK    tras 10 intentos fallidos el equipo debe esperar (429) -> [200, 200, 200, 200, 200, 200, 200, 429, 429, 429, 429, 429]
+
+RESULTADO: TODAS LAS PRUEBAS OK

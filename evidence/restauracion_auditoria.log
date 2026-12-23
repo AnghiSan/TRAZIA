@@ -1,0 +1,147 @@
+
+PL/SQL procedure successfully completed.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit succeeded.
+
+
+Grant succeeded.
+
+
+User altered.
+
+Auditoria verificada: 6 politicas activas, sin privilegios de administracion
+para TRAZIA.
+
+PL/SQL procedure successfully completed.
+
+
+POLICY_NAME		     ENABLED_OPTION   ENTITY_NAME		     SUC
+---------------------------- ---------------- ------------------------------ ---
+FAI
+---
+POL_TRAZIA_ADMIN	     BY USER	      ALL USERS 		     YES
+YES
+
+POL_TRAZIA_CUENTAS	     BY USER	      ALL USERS 		     YES
+YES
+
+POL_TRAZIA_DML_CRITICOS      BY USER	      ALL USERS 		     YES
+YES
+
+
+POLICY_NAME		     ENABLED_OPTION   ENTITY_NAME		     SUC
+---------------------------- ---------------- ------------------------------ ---
+FAI
+---
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_AUDITORIA		     YES
+YES
+
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_DBA_TRAZIA		     YES
+YES
+
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_EMPLEADO		     YES
+YES
+
+
+POLICY_NAME		     ENABLED_OPTION   ENTITY_NAME		     SUC
+---------------------------- ---------------- ------------------------------ ---
+FAI
+---
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_ESTACION		     YES
+YES
+
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_SUPERVISOR		     YES
+YES
+
+POL_TRAZIA_LECTURA_SENSIBLE  BY USER	      TRAZIA_PORTAL		     YES
+YES
+
+
+POLICY_NAME		     ENABLED_OPTION   ENTITY_NAME		     SUC
+---------------------------- ---------------- ------------------------------ ---
+FAI
+---
+POL_TRAZIA_LOGON_FALLIDO     BY USER	      ALL USERS 		     NO
+YES
+
+POL_TRAZIA_SESIONES	     BY GRANTED ROLE  ROL_AUDITORIA		     YES
+YES
+
+POL_TRAZIA_SESIONES	     BY GRANTED ROLE  ROL_DBA_TRAZIA		     YES
+YES
+
+
+POLICY_NAME		     ENABLED_OPTION   ENTITY_NAME		     SUC
+---------------------------- ---------------- ------------------------------ ---
+FAI
+---
+POL_TRAZIA_SESIONES	     BY GRANTED ROLE  ROL_EMPLEADO		     YES
+YES
+
+POL_TRAZIA_SESIONES	     BY GRANTED ROLE  ROL_ESTACION		     YES
+YES
+
+POL_TRAZIA_SESIONES	     BY GRANTED ROLE  ROL_SUPERVISOR		     YES
+YES
+
+
+POLICY_NAME		     ENABLED_OPTION   ENTITY_NAME		     SUC
+---------------------------- ---------------- ------------------------------ ---
+FAI
+---
+POL_TRAZIA_SESIONES	     BY USER	      TRAZIA_PORTAL		     YES
+YES
+
+
+16 rows selected.
+
+
+ROLE
+--------------------
+ROL_AUDITORIA
+ROL_DBA_TRAZIA
+ROL_EMPLEADO
+ROL_ESTACION
+ROL_SUPERVISOR
+
+La cuenta TRAZIA_PORTAL no tiene rol: solo EXECUTE sobre pkg_portal.

@@ -1,0 +1,17 @@
+CONTEOS CANONICOS DE TRAZIA (cargas)
+El generador usa semilla fija (DBMS_RANDOM.SEED 20261216), pero las fechas dependen del DIA y de la
+HORA de instalacion (6 meses hacia atras desde SYSDATE; algunos desbloqueos se comparan con SYSTIMESTAMP).
+Por eso el numero exacto cambia un poco entre instalaciones (por ejemplo 66.900 o 66.901 generadas el
+mismo dia a distinta hora). La validacion (data/12_validacion_datos.sql) exige minimos y reglas, no un
+numero fijo. Cada informe debe decir si el numero es "tras instalar" o "tras pruebas".
+
+Instalacion limpia final del 21/12/2026 23:41 (esta evidencia):
+  datos base (10_datos_base.sql)          14 cargas
+  generadas (11_generador_datos.sql)  66.901 cargas
+  TOTAL tras instalar                 66.915 cargas
+  tests/test_bd.py agrega 5           66.920 cargas (despues de las pruebas)
+  respaldo, restauracion y recreacion de contenedores: 66.920 (sin perdida)
+
+Instalacion del 16/12/2026 (version 2.0): 14 + 66.917 = 66.931 tras instalar; 66.936 tras pruebas.
+Personas: 1.067 filas en PERSONA; 62 son FUNCIONARIO (cuentas Oracle del personal); solo las personas
+con clave_portal pueden entrar al portal.

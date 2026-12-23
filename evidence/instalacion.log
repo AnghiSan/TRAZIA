@@ -1,0 +1,952 @@
+===== FASE 1: Seguridad, tablespaces, perfiles, 5 roles y cuentas tecnicas (SYSTEM) =====
+Carpeta de datafiles: /opt/oracle/oradata/FREE/FREEPDB1/                                                                                                                                                
+
+PL/SQL procedure successfully completed.
+
+
+Profile created.
+
+
+Profile created.
+
+
+Role created.
+
+
+Role created.
+
+
+Role created.
+
+
+Role created.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Revoke succeeded.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+PL/SQL procedure successfully completed.
+
+===== FASE 2: 17 tablas + solicitud de desbloqueo, restricciones e indices =====
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Index created.
+
+
+Table created.
+
+
+Table created.
+
+
+Index created.
+
+
+Table created.
+
+
+Table created.
+
+
+Index created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+===== FASE 3: PL/SQL: motor de deteccion con bloqueo y paquetes por rol =====
+
+Function created.
+
+
+Package created.
+
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Trigger created.
+
+
+Procedure created.
+
+
+Package created.
+
+
+Package body created.
+
+
+Package created.
+
+
+Package body created.
+
+
+Package created.
+
+
+Package body created.
+
+
+Package created.
+
+
+Package body created.
+
+
+Package created.
+
+
+Package body created.
+
+
+PL/SQL procedure successfully completed.
+
+
+no rows selected
+
+
+PL/SQL procedure successfully completed.
+
+===== FASE 4: Vistas y permisos de los 5 roles =====
+
+OBJECT_NAME                         OBJECT_TYPE             STATUS                                                                                                                                      
+----------------------------------- ----------------------- -------                                                                                                                                     
+FN_DISTANCIA_HAVERSINE              FUNCTION                VALID                                                                                                                                       
+FN_ESTACION_ACTUAL                  FUNCTION                VALID                                                                                                                                       
+FN_FORMATO_P3                       FUNCTION                VALID                                                                                                                                       
+FN_FUNCIONARIO_ACTUAL               FUNCTION                VALID                                                                                                                                       
+FN_HASH                             FUNCTION                VALID                                                                                                                                       
+FN_HASH_CLAVE                       FUNCTION                VALID                                                                                                                                       
+FN_ROL_ACTUAL                       FUNCTION                VALID                                                                                                                                       
+FN_VERIFICAR_CLAVE                  FUNCTION                VALID                                                                                                                                       
+TRG_AUD_ALERTA                      TRIGGER                 VALID                                                                                                                                       
+TRG_AUD_CARGA                       TRIGGER                 VALID                                                                                                                                       
+TRG_AUD_FUNCIONARIO                 TRIGGER                 VALID                                                                                                                                       
+TRG_AUD_PERSONA                     TRIGGER                 VALID                                                                                                                                       
+TRG_AUD_REGLA_DETECCION             TRIGGER                 VALID                                                                                                                                       
+TRG_AUD_SOLICITUD                   TRIGGER                 VALID                                                                                                                                       
+TRG_AUD_VEHICULO                    TRIGGER                 VALID                                                                                                                                       
+TRG_CARGA_INMUTABILIDAD             TRIGGER                 VALID                                                                                                                                       
+TRG_CARGA_VALIDACION_SUBV           TRIGGER                 VALID                                                                                                                                       
+TRG_HISTORIAL_FECHA_EVENTO          TRIGGER                 VALID                                                                                                                                       
+TRG_HISTORIAL_INMUTABLE             TRIGGER                 VALID                                                                                                                                       
+TRG_MOTOR_DETECCION_CARGAS          TRIGGER                 VALID                                                                                                                                       
+
+20 rows selected.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+PL/SQL procedure successfully completed.
+
+===== FASE 5: Analitica: funciones, procedimientos, vista materializada y 12 KPI =====
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+View created.
+
+
+Materialized view created.
+
+
+Index created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+PL/SQL procedure successfully completed.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+no rows selected
+
+
+PL/SQL procedure successfully completed.
+
+===== DATOS: catalogos, reglas, estaciones de demostracion y personal =====
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+16 rows created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Commit complete.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+Commit complete.
+
+
+PL/SQL procedure successfully completed.
+
+
+CODIGO_REGL PLACA      REGLA                            VALOR_DETECTADO VALOR_UMBRAL                                                                                                                    
+----------- ---------- -------------------------------- --------------- ------------                                                                                                                    
+RD-03       2345-ABC   Frecuencia de cargas                           4            3                                                                                                                    
+RD-01       4567-DEF   Volumen diario por vehiculo                  110         94.5                                                                                                                    
+RD-05       4567-DEF   Desplazamiento imposible                  180.67          120                                                                                                                    
+RD-06       1122-GHI   Carga mayor al tanque                     122.22          105                                                                                                                    
+RD-01       3456-JKL   Volumen diario por vehiculo                   90           63                                                                                                                    
+RD-07       BIDONES    Volumen en bidones por persona                70           60                                                                                                                    
+
+6 rows selected.
+
+
+ESTADO              CARGAS                                                                                                                                                                              
+--------------- ----------                                                                                                                                                                              
+VALIDA                   9                                                                                                                                                                              
+BLOQUEADA                5                                                                                                                                                                              
+
+2 rows selected.
+
+
+BLOQUEADO                 MOTIVO_BLOQUEO                                                                                                                                                                
+------------------------- ------------------------------------------------------------                                                                                                                  
+VEHICULO 2345-ABC         Alerta #1 RD-03: Frecuencia de cargas                                                                                                                                         
+VEHICULO 4567-DEF         Alerta #2 RD-01: Volumen diario por vehiculo                                                                                                                                  
+VEHICULO 1122-GHI         Alerta #4 RD-06: Carga mayor al tanque                                                                                                                                        
+VEHICULO 3456-JKL         Alerta #5 RD-01: Volumen diario por vehiculo                                                                                                                                  
+PERSONA 8899001           Alerta #6 RD-07: Volumen en bidones por persona                                                                                                                               
+
+5 rows selected.
+
+===== DATOS: generador sintetico (6 meses, tarda unos minutos) =====
+
+Table dropped.
+
+
+Table created.
+
+Periodo: 2026-06-21 a 2026-12-20                                                                                                                                                                        
+Estaciones, personas y vehiculos creados                                                                                                                                                                
+Eventos generados: 67182                                                                                                                                                                                
+Cargas insertadas: 66901 | bloqueadas por el motor: 993 | no despachadas por bloqueo vigente: 281 | solicitudes: 401 | alertas RD-09: 46                                                                
+
+PL/SQL procedure successfully completed.
+
+
+Table dropped.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+===== DATOS: validacion de conteos e integridad =====
+== Conteos ==
+
+TABLA                         FILAS                                                                                                                                                                     
+------------------------ ----------                                                                                                                                                                     
+persona                        1067                                                                                                                                                                     
+vehiculo                       1506                                                                                                                                                                     
+propiedad_vehiculo             1506                                                                                                                                                                     
+huella_digital                 1067                                                                                                                                                                     
+estacion                         20                                                                                                                                                                     
+surtidor                         57                                                                                                                                                                     
+funcionario                      62                                                                                                                                                                     
+carga                         66915                                                                                                                                                                     
+alerta                         1109                                                                                                                                                                     
+solicitud_desbloqueo            403                                                                                                                                                                     
+recepcion_combustible           468                                                                                                                                                                     
+historial                     71347                                                                                                                                                                     
+
+12 rows selected.
+
+== Meses de historia y estados ==
+
+PRIMERA_CA ULTIMA_CAR      MESES                                                                                                                                                                        
+---------- ---------- ----------                                                                                                                                                                        
+2026-06-21 2026-12-21          6                                                                                                                                                                        
+
+1 row selected.
+
+
+ESTADO          TIPO_DESPA     CARGAS                                                                                                                                                                   
+--------------- ---------- ----------                                                                                                                                                                   
+BLOQUEADA       BIDON              28                                                                                                                                                                   
+BLOQUEADA       VEHICULO          970                                                                                                                                                                   
+VALIDA          BIDON            1084                                                                                                                                                                   
+VALIDA          VEHICULO        64833                                                                                                                                                                   
+
+4 rows selected.
+
+
+CODIGO      ESTADO             ALERTAS                                                                                                                                                                  
+----------- --------------- ----------                                                                                                                                                                  
+RD-01       ATENDIDA                24                                                                                                                                                                  
+RD-01       DESCARTADA              12                                                                                                                                                                  
+RD-01       PENDIENTE                9                                                                                                                                                                  
+RD-01-PROP  ATENDIDA               621                                                                                                                                                                  
+RD-01-PROP  DESCARTADA             217                                                                                                                                                                  
+RD-01-PROP  PENDIENTE               44                                                                                                                                                                  
+RD-02       ATENDIDA                10                                                                                                                                                                  
+RD-02       DESCARTADA               8                                                                                                                                                                  
+RD-02       PENDIENTE                1                                                                                                                                                                  
+RD-03       ATENDIDA                18                                                                                                                                                                  
+RD-03       DESCARTADA               4                                                                                                                                                                  
+RD-03       PENDIENTE                6                                                                                                                                                                  
+RD-04       ATENDIDA                17                                                                                                                                                                  
+RD-04       DESCARTADA              10                                                                                                                                                                  
+RD-04       PENDIENTE                5                                                                                                                                                                  
+RD-05       ATENDIDA                 2                                                                                                                                                                  
+RD-05       DESCARTADA               2                                                                                                                                                                  
+RD-05       PENDIENTE                4                                                                                                                                                                  
+RD-06       ATENDIDA                10                                                                                                                                                                  
+RD-06       DESCARTADA               8                                                                                                                                                                  
+RD-06       PENDIENTE                3                                                                                                                                                                  
+RD-07       ATENDIDA                 8                                                                                                                                                                  
+RD-07       DESCARTADA               4                                                                                                                                                                  
+RD-07       PENDIENTE                6                                                                                                                                                                  
+RD-08       ATENDIDA                 4                                                                                                                                                                  
+RD-08       DESCARTADA               3                                                                                                                                                                  
+RD-08       PENDIENTE                3                                                                                                                                                                  
+RD-09       PENDIENTE               46                                                                                                                                                                  
+
+28 rows selected.
+
+== Minimos del proyecto ==                                                                                                                                                                              
+OK  personas (usuarios)                          1067                                                                                                                                                   
+OK  vehiculos                                    1506                                                                                                                                                   
+OK  estaciones                                   20                                                                                                                                                     
+OK  cargas                                       66915                                                                                                                                                  
+OK  meses de historia                            6                                                                                                                                                      
+OK  reglas distintas con alertas (casos anomalos)10                                                                                                                                                     
+== Integridad ==                                                                                                                                                                                        
+OK  cargas sin huella                            0                                                                                                                                                      
+OK  cargas con huella de otra persona            0                                                                                                                                                      
+OK  cargas bloqueadas sin alerta                 0                                                                                                                                                      
+OK  cargas con combustible distinto al del vehicu0                                                                                                                                                      
+OK  cargas registradas por empleado de otra estac0                                                                                                                                                      
+OK  vehiculos sin propietario vigente            0                                                                                                                                                      
+OK  vehiculos bloqueados sin alerta pendiente    0                                                                                                                                                      
+OK  alertas cerradas sin revisor o con fecha inva0                                                                                                                                                      
+OK  solicitudes resueltas antes de pedirse       0                                                                                                                                                      
+OK  CI repetidos                                 0                                                                                                                                                      
+OK  objetos del esquema invalidos                0                                                                                                                                                      
+VALIDACION DE DATOS: OK                                                                                                                                                                                 
+
+PL/SQL procedure successfully completed.
+
+===== FASE 6: Auditoria de Oracle y bloqueo de la cuenta duena (SYSTEM) =====
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit policy created.
+
+
+Audit succeeded.
+
+
+Audit succeeded.
+
+
+Grant succeeded.
+
+
+User altered.
+
+Auditoria verificada: 6 politicas activas, sin privilegios de administracion para TRAZIA.                                                                                                               
+
+PL/SQL procedure successfully completed.
+
+
+POLICY_NAME                  ENABLED_OPTION   ENTITY_NAME                    SUC FAI                                                                                                                    
+---------------------------- ---------------- ------------------------------ --- ---                                                                                                                    
+POL_TRAZIA_ADMIN             BY USER          ALL USERS                      YES YES                                                                                                                    
+POL_TRAZIA_CUENTAS           BY USER          ALL USERS                      YES YES                                                                                                                    
+POL_TRAZIA_DML_CRITICOS      BY USER          ALL USERS                      YES YES                                                                                                                    
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_AUDITORIA                  YES YES                                                                                                                    
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_DBA_TRAZIA                 YES YES                                                                                                                    
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_EMPLEADO                   YES YES                                                                                                                    
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_ESTACION                   YES YES                                                                                                                    
+POL_TRAZIA_LECTURA_SENSIBLE  BY GRANTED ROLE  ROL_SUPERVISOR                 YES YES                                                                                                                    
+POL_TRAZIA_LECTURA_SENSIBLE  BY USER          TRAZIA_PORTAL                  YES YES                                                                                                                    
+POL_TRAZIA_LOGON_FALLIDO     BY USER          ALL USERS                      NO  YES                                                                                                                    
+POL_TRAZIA_SESIONES          BY GRANTED ROLE  ROL_AUDITORIA                  YES YES                                                                                                                    
+POL_TRAZIA_SESIONES          BY GRANTED ROLE  ROL_DBA_TRAZIA                 YES YES                                                                                                                    
+POL_TRAZIA_SESIONES          BY GRANTED ROLE  ROL_EMPLEADO                   YES YES                                                                                                                    
+POL_TRAZIA_SESIONES          BY GRANTED ROLE  ROL_ESTACION                   YES YES                                                                                                                    
+POL_TRAZIA_SESIONES          BY GRANTED ROLE  ROL_SUPERVISOR                 YES YES                                                                                                                    
+POL_TRAZIA_SESIONES          BY USER          TRAZIA_PORTAL                  YES YES                                                                                                                    
+
+16 rows selected.
+
+
+ROLE                                                                                                                                                                                                    
+--------------------                                                                                                                                                                                    
+ROL_AUDITORIA                                                                                                                                                                                           
+ROL_DBA_TRAZIA                                                                                                                                                                                          
+ROL_EMPLEADO                                                                                                                                                                                            
+ROL_ESTACION                                                                                                                                                                                            
+ROL_SUPERVISOR                                                                                                                                                                                          
+
+5 rows selected.
+
+La cuenta TRAZIA_PORTAL no tiene rol: solo EXECUTE sobre pkg_portal.
+
+===== INSTALACION TERMINADA SIN ERRORES =====

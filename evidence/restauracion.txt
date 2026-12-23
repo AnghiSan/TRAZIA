@@ -1,0 +1,29 @@
+PRUEBA DE RESPALDO Y RESTAURACION - 21/12/2026 23:52
+
+== bash deploy/backup.sh ==
+. . exported "TRAZIA_OWNER"."TIPO_VEHICULO"                7.7 KB       4 rows
+. . exported "TRAZIA_OWNER"."MUNICIPIO"                    6.2 KB       9 rows
+Job "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully completed at Mon Dec 21 23:52:32 2026 elapsed 0 00:01:33
+-rw------- 1 root root 17M Dec 21 23:52 backups/trazia_20261221_2350.dmp
+Respaldo listo: backups/trazia_20261221_2350.dmp (19 tablas contadas)
+
+== bash deploy/restaurar.sh backups/<respaldo>.dmp ==
+-> Deteniendo la web durante la restauracion
+-> Borrando el esquema actual...
+-> Importando trazia_20261221_2350.dmp ...
+Processing object type SCHEMA_EXPORT/POST_SCHEMA/PROCOBJ/SCHEDULER
+Job "SYSTEM"."SYS_IMPORT_FULL_01" successfully completed at Mon Dec 21 23:53:21 2026 elapsed 0 00:00:31
+
+-> Recompilando y verificando...
+Objetos invalidos: 0
+Job nocturno: 1
+Permisos de los roles sobre objetos: 217
+Conteos por tabla: IGUALES al respaldo (18 tablas)
+-> Volviendo a activar la auditoria de Oracle sobre las tablas restauradas...
+Auditoria verificada: 6 politicas activas, sin privilegios de administracion
+-> Web encendida de nuevo
+Restauracion terminada.
+
+== Comprobacion: la auditoria sigue funcionando despues de restaurar ==
+EMP_SOPOCACHI lee PERSONA -> 1 registro nuevo en UNIFIED_AUDIT_TRAIL (antes de corregir restaurar.sh daba 0).
+RESULTADO: OK

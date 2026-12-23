@@ -1,0 +1,5 @@
+PRUEBA DE RETENCION DE AUDITORIA - 21/12/2026
+1. database/07_retencion_auditoria.sql ejecutado como SYSTEM: job TRAZIA_PURGA_AUDITORIA creado (SCHEDULED, proxima 22/12/2026 03:30).
+2. Ejecucion manual: DBMS_SCHEDULER.RUN_JOB('TRAZIA_PURGA_AUDITORIA') -> SUCCEEDED, error 0.
+3. Registros en UNIFIED_AUDIT_TRAIL: 15.859, el mas antiguo del 18/10/2026 (menos de 365 dias): no se borro ninguno, como corresponde.
+Nota: la primera version del job fallo (PLS-00103 por INTERVAL '365' DAY(3) dentro del bloque); se cambio a NUMTODSINTERVAL y paso.
