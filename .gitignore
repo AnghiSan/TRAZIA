@@ -1,0 +1,17 @@
+# Secretos: nunca al repositorio
+.env
+config.sql
+# Datos y respaldos (contienen informacion de la base)
+backups/
+*.dmp
+# Entornos y archivos generados
+app/venv/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# Registros de ejecucion; los de evidence/ SI se suben (son la evidencia de las pruebas)
+*.log
+!evidence/*.log
+evidence/tmp/
