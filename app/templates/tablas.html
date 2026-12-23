@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+{% for nombre, cols, filas, exp in tablas %}
+<h2>{{ nombre }}{% if exp %} <a class="btn sec" style="font-size:12px;padding:4px 10px;margin-left:8px" href="{{ url_for('exportar', nombre=exp) }}">Descargar Excel (CSV)</a>{% endif %}</h2>
+{{ tabla(cols, filas) }}{% endfor %}
+{% endblock %}

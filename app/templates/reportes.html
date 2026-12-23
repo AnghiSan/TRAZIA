@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla, filtros %}{% block titulo %}Reportes{% endblock %}
+{% macro extra_minimo() -%}
+  {% if clave == 'reincidentes' %}<div><label>Mínimo de alertas</label><input name="minimo" type="number" min="1" value="{{ minimo }}" style="width:80px"></div>{% endif %}
+{%- endmacro %}
+{% block contenido %}
+<h1>Reportes <span class="rf">RF-20..RF-23, RF-30</span></h1>
+<div class="pestanas">{% for k, v in disponibles.items() %}<a href="{{ url_for('reportes', clave=k, **q) if k != 'reincidentes' else url_for('reportes', clave=k) }}" class="{{ 'activo' if k == clave }}">{{ v[0] }}</a>{% endfor %}</div>
+<h2>{{ titulo }} <span class="rf">{{ rfs }}</span></h2>
+{{ filtros(f, op, ('fechas','est','comb','tipo','placa') if op else ('fechas',), extra_minimo) }}
+<p><a class="btn sec" href="{{ url_for('exportar', clave=clave, **q) }}">Descargar Excel (CSV)</a></p>
+{% for t, cols, filas in tablas %}
+  <h3>{{ t }}</h3>
+  {{ tabla(cols, filas) }}
+{% endfor %}
+{% endblock %}

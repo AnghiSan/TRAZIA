@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Personal y cuentas{% endblock %}
+{% block contenido %}
+<h1>Personal y cuentas de Oracle <span class="rf">RF-31, RF-32</span></h1>
+<p class="ayuda">Cada funcionario tiene su propia cuenta en Oracle con <b>uno</b> de los 5 roles: ROL_EMPLEADO, ROL_ESTACION,
+  ROL_SUPERVISOR (uno por estación), ROL_AUDITORIA y ROL_DBA_TRAZIA. La clave la valida Oracle (perfil PRF_TRAZIA: 5 intentos, bloqueo de 15 minutos).</p>
+<div class="tarjeta"><details><summary>+ Crear cuenta de funcionario</summary>
+<form method="post" class="grid" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div><label>Persona</label><select name="id_persona" required>{% for i, t in personas %}<option value="{{ i }}">{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Usuario de Oracle</label><input name="usuario" required pattern="[A-Za-z][A-Za-z0-9_]{2,29}" placeholder="EMP_NUEVO"></div>
+  <div><label>Clave (9+: 2 mayúsculas, 2 minúsculas, 2 números, 2 símbolos)</label><input name="clave" type="password" required minlength="9"></div>
+  <div><label>Rol</label><select name="rol">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></div>
+  <div><label>Estación (empleado, estación y supervisor)</label><select name="id_estacion"><option value="">—</option>{% for i, t in estaciones %}<option value="{{ i }}">{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Institución</label><input name="institucion" value="ANH" required></div>
+  <div><label>Cargo</label><input name="cargo" required></div>
+  <div class="acciones"><button>Crear cuenta</button></div>
+</form></details></div>
+{% call(r) tabla(cols, filas) %}
+  <form method="post" action="{{ url_for('personal_estado', idf=r[0]) }}" class="mini" style="margin-bottom:4px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <select name="estado">{% for e in ['ACTIVO','SUSPENDIDO','INACTIVO'] %}<option {{ 'selected' if e == r[7] }}>{{ e }}</option>{% endfor %}</select><button>Cambiar</button>
+  </form>
+  <form method="post" action="{{ url_for('personal_clave', idf=r[0]) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input name="clave" type="password" placeholder="Nueva clave" minlength="9" required><button class="sec">Restablecer</button>
+  </form>
+{% endcall %}
+{% endblock %}

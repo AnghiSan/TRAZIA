@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRAZIA · {% block titulo %}{% endblock %}</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/trazia.css') }}">
+</head>
+<body>
+<div class="acceso">
+  <div class="foto" role="img" aria-label="Estación de servicio"></div>
+  <div class="panel">
+    <div class="caja">
+      <img class="logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="TRAZIA - Trazabilidad Inteligente de Abastecimientos">
+      {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in mensajes %}<div class="msg {{ cat }}">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      {% block contenido %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

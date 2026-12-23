@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}
+{% block titulo %}Monitoreo del servidor{% endblock %}
+{% macro medidor(v) %}<div class="medidor"><i class="{{ 'rojo' if v and v > 85 }}" style="width:{{ [v or 0, 100]|min|round(1) }}%"></i></div>{% endmacro %}
+{% block contenido %}
+<h1>Monitoreo del servidor y de Oracle</h1>
+<p class="ayuda"><b>Fotografía tomada el {{ muestra }}</b> (recargue la página para actualizar). Los valores «por segundo»
+  son el promedio del último intervalo de Oracle ({{ ventana.desde }} a {{ ventana.hasta }}, {{ ventana.segundos }} s);
+  los «acumulados» cuentan desde que arrancó la instancia. Base {{ instancia.base }} · instancia {{ instancia.instance_name }}
+  · Oracle {{ instancia.version }} · {{ instancia.status }} desde {{ instancia.inicio }} ({{ instancia.dias_activa }} días).</p>
+
+<h2>Servidor de la base de datos (contenedor trazia-oracle)</h2>
+<div class="kpis">
+  <div class="kpi"><div class="l">CPU del servidor</div><div class="v">{{ servidor.cpu_pct|num(1) }}%</div>{{ medidor(servidor.cpu_pct) }}
+    <div class="d">{{ servidor.cpus }} CPU · carga {{ servidor.carga|num(2) }}</div></div>
+  <div class="kpi"><div class="l">Memoria RAM en uso</div><div class="v">{{ servidor.ram_pct|num(1) }}%</div>{{ medidor(servidor.ram_pct) }}
+    <div class="d">de {{ servidor.ram_total_gb|num(1) }} GB</div></div>
+  <div class="kpi"><div class="l">Lectura / escritura de disco</div><div class="v">{{ servidor.lect_mb|num(2) }} / {{ servidor.escr_mb|num(2) }}</div><div class="d">MB por segundo de esta base (último minuto)</div></div>
+  <div class="kpi"><div class="l">Actividad de disco</div><div class="v">{{ servidor.io_req_ps|num(1) }}</div><div class="d">peticiones de E/S por segundo · {{ servidor.lect_ps|num(1) }} lecturas/s · {{ servidor.escr_ps|num(1) }} escrituras/s</div></div>
+  <div class="kpi"><div class="l">Archivos de Oracle (volumen trazia_oradata)</div><div class="v">{{ volumen.datos_gb|num(2) }} GB</div>
+    {{ medidor(100 * volumen.datos_gb / volumen.maximo_gb if volumen.maximo_gb else 0) }}
+    <div class="d">datos ({{ volumen.archivos }} archivos, pueden crecer hasta {{ volumen.maximo_gb|num(1) }} GB) · temporal {{ volumen.temp_gb|num(2) }} GB · redo {{ volumen.redo_gb|num(2) }} GB</div></div>
+  <div class="kpi"><div class="l">Tráfico de red de Oracle</div><div class="v">{{ servidor.red_kb|num(1) }}</div><div class="d">KB por segundo</div></div>
+  <div class="kpi"><div class="l">Sesiones (conexiones)</div><div class="v">{{ conc.actuales|num }}</div>
+    <div class="d">ahora · máximo concurrente desde el arranque: {{ conc.maximo|num }} (límite {{ conc.limite }}) · de usuarios: {{ est.activas|num }} ACTIVE / {{ est.inactivas|num }} INACTIVE · sesiones web abiertas: {{ pools_web }}</div></div>
+  <div class="kpi"><div class="l">Sesiones activas promedio</div><div class="v">{{ m['Average Active Sessions']|num(2) }}</div><div class="d">{{ m['Session Count']|num }} sesiones en la base</div></div>
+  <div class="kpi"><div class="l">Ejecuciones por segundo</div><div class="v">{{ m['Executions Per Sec']|num(1) }}</div><div class="d">{{ m['User Transaction Per Sec']|num(2) }} transacciones/s</div></div>
+</div>
+{% if equipo_web %}
+<h2>Equipo donde corre la web (contenedor trazia-app, no el de Oracle)</h2>
+<div class="kpis">
+  <div class="kpi"><div class="l">CPU</div><div class="v">{{ equipo_web.cpu_pct|num(1) }}%</div>{{ medidor(equipo_web.cpu_pct) }}</div>
+  <div class="kpi"><div class="l">RAM</div><div class="v">{{ equipo_web.ram_pct|num(1) }}%</div>{{ medidor(equipo_web.ram_pct) }}</div>
+  <div class="kpi"><div class="l">Disco</div><div class="v">{{ equipo_web.disco_pct|num(1) }}%</div>{{ medidor(equipo_web.disco_pct) }}<div class="d">{{ equipo_web.disco_libre_gb|num(1) }} GB libres</div></div>
+  <div class="kpi"><div class="l">Red (desde que inició)</div><div class="v">{{ equipo_web.red_rec_mb|num(0) }} MB</div><div class="d">recibidos · {{ equipo_web.red_env_mb|num(0) }} MB enviados</div></div>
+</div>
+{% endif %}
+<div class="grid2">
+  <div class="tarjeta"><h2>Tablespaces</h2>{{ tabla(tablespaces[0], tablespaces[1]) }}</div>
+  <div class="tarjeta"><h2>Sesiones por usuario</h2>{{ tabla(sesiones[0], sesiones[1]) }}</div>
+  <div class="tarjeta"><h2>Principales esperas</h2>{{ tabla(esperas[0], esperas[1]) }}</div>
+  <div class="tarjeta"><h2>E/S de disco por tipo de archivo (acumulado)</h2>{{ tabla(io_archivos[0], io_archivos[1]) }}</div>
+  <div class="tarjeta"><h2>Lecturas, escrituras y ejecuciones (acumulado)</h2>{{ tabla(io[0], io[1]) }}
+    <p class="ayuda">Acierto en caché de bloques: {{ m['Buffer Cache Hit Ratio']|num(1) }}% · CPU de la base: {{ m['Database CPU Time Ratio']|num(1) }}%</p></div>
+</div>
+<div class="tarjeta"><h2>SQL más costosos (tiempo total acumulado)</h2>{{ tabla(top_sql[0], top_sql[1]) }}
+  <p class="ayuda">Datos de la memoria compartida (V$SQLAREA): cuentan desde «En Memoria Desde» de cada sentencia.</p></div>
+<div class="tarjeta"><h2>SQL más lentos por ejecución (5 o más ejecuciones)</h2>{{ tabla(top_sql_prom[0], top_sql_prom[1]) }}</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}{{ m.titulo }}{% endblock %}
+{% macro campo(c, pref='', valor='', compacto=False) -%}
+  {% set nombre, etiqueta, tipo, req, src = c %}
+  {% if tipo == 'select' %}
+    <select name="{{ nombre }}" {{ 'required' if req }} title="{{ etiqueta }}">
+      {% if not req %}<option value="">(ninguno)</option>{% endif %}
+      {% for v, t in ops[pref ~ nombre] %}<option value="{{ v }}" {{ 'selected' if v|string == valor|string }}>{{ t }}</option>{% endfor %}
+    </select>
+  {% else %}
+    <input name="{{ nombre }}" {{ 'required' if req }} value="{{ valor }}"
+      {% if compacto %}placeholder="{{ etiqueta }}" style="width:130px"{% endif %}
+      type="{{ {'number':'number','date':'date','datetime':'datetime-local','password':'password'}.get(tipo, 'text') }}"
+      {% if tipo == 'number' %}step="any"{% endif %}>
+  {% endif %}
+{%- endmacro %}
+{% block contenido %}
+<p><a href="{{ url_for('gestion') }}">&larr; Administración</a></p>
+<h1>{{ m.titulo }}</h1>
+{% if m.nota %}<p style="color:var(--gris)">{{ m.nota }}</p>{% endif %}
+<div class="tarjeta"><details {{ 'open' if not filas }}><summary>+ {{ m.titulo_form or 'Nuevo registro' }}</summary>
+<form method="post" class="grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for c in m.campos %}<div><label>{{ c[1] }}{% if c[3] %} *{% endif %}</label>{{ campo(c, valor=defaults.get(c[0], '')) }}</div>{% endfor %}
+  <div class="acciones"><button>Guardar</button></div>
+</form></details></div>
+{% if acciones %}
+{% call(f) tabla(cols, filas, ('Estado','Nivel Riesgo','Activa')) %}
+  {% for a in acciones %}
+  <form method="post" action="{{ url_for('gestion_accion', nombre=nombre, idr=f[0], n=loop.index0) }}" class="mini" style="margin:2px 0"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% for c in a.campos %}{{ campo(c, pref='acc_', valor=(f[cols.index('Estado')] if c[0]=='estado' and 'Estado' in cols else ''), compacto=True) }}{% endfor %}
+    <button>{{ a.boton }}</button>
+  </form>
+  {% endfor %}
+{% endcall %}
+{% else %}{{ tabla(cols, filas, ('Estado','Nivel Riesgo','Activa')) }}{% endif %}
+{% endblock %}

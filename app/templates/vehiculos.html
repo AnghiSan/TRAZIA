@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Vehículos{% endblock %}
+{% block contenido %}
+<h1>Vehículos <span class="rf">RF-03, RF-04, RF-05</span></h1>
+<form class="filtros" method="get">
+  <div><label>Buscar (placa, RFID, propietario o CI)</label><input name="buscar" value="{{ buscar }}" style="width:260px"></div>
+  <div><label>Estado</label><select name="estado"><option value="">Todos</option>
+    {% for e in ['ACTIVO','BLOQUEADO','BAJA'] %}<option {{ 'selected' if e == estado }}>{{ e }}</option>{% endfor %}</select></div>
+  <div class="botones"><button>Buscar</button> <a class="btn sec" href="?">Limpiar</a></div>
+</form>
+{% if puede('editar_persona') %}
+<div class="tarjeta"><details><summary>+ Registrar vehículo con su propietario</summary>
+<form method="post" class="grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div><label>Placa</label><input name="placa" required></div>
+  <div><label>Código RFID</label><input name="rfid"></div>
+  <div><label>N° de chasis</label><input name="chasis" required></div>
+  <div><label>Marca</label><input name="marca" required></div>
+  <div><label>Modelo</label><input name="modelo" required></div>
+  <div><label>Año</label><input name="anio" type="number" min="1950" max="2030" required></div>
+  <div><label>Cilindrada (cc)</label><input name="cilindrada" type="number" min="1" required></div>
+  <div><label>Color</label><input name="color"></div>
+  <div><label>Tipo</label><select name="id_tipo_vehiculo">{% for i, t in tipos %}<option value="{{ i }}">{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Combustible</label><select name="id_combustible">{% for i, t in combs %}<option value="{{ i }}">{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Capacidad del tanque (L)</label><input name="capacidad_tanque" type="number" step="0.01" min="1" required></div>
+  <div><label>Uso</label><select name="uso"><option>PARTICULAR</option><option>PUBLICO</option><option>OFICIAL</option></select></div>
+  <div><label>Propietario</label><select name="id_persona">{% for i, t in personas %}<option value="{{ i }}">{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Documento de respaldo</label><input name="documento" placeholder="RUAT-..." required></div>
+  <div class="acciones"><button>Guardar vehículo</button></div>
+</form></details></div>
+{% endif %}
+<p class="ayuda">{{ filas|length }} vehículo(s). Los bloqueados aparecen primero. La placa lleva a sus cargas. Para transferir la propiedad use Administración → Propiedad.</p>
+{% if puede('bloquear') %}
+{% call(r) tabla(cols, filas, enlaces={'Placa': ('cargas','placa',1)}) %}
+  <form method="post" action="{{ url_for('estado_vehiculo', idv=r[0]) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <select name="estado">{% for e in ['ACTIVO','BLOQUEADO','BAJA'] %}<option {{ 'selected' if e == r[11] }}>{{ e }}</option>{% endfor %}</select>
+    <input name="motivo" placeholder="Motivo"><button>Cambiar</button>
+  </form>
+{% endcall %}
+{% else %}{{ tabla(cols, filas, enlaces={'Placa': ('cargas','placa',1)}) }}{% endif %}
+{% endblock %}

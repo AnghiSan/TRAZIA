@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Solicitudes de desbloqueo{% endblock %}
+{% block contenido %}
+<h1>Solicitudes de desbloqueo</h1>
+<p class="ayuda">Las envían los usuarios desde el portal cuando una alerta bloqueó su carga.
+  {% if session.estacion %}Solo se muestran las de la estación {{ session.estacion }}.{% endif %}
+  {% if puede('resolver_solicitud') %}Al aprobar, se levanta el bloqueo del vehículo (o de la persona, si fue en bidones) y la alerta queda ATENDIDA.{% endif %}</p>
+<div class="pestanas">
+  {% for e in ['PENDIENTE','APROBADA','RECHAZADA','TODAS'] %}<a href="?estado={{ e }}" class="{{ 'activo' if e == estado }}">{{ e|capitalize }}</a>{% endfor %}
+</div>
+{% set enl = {} if session.rol == 'AUDITORIA' else {'Id Alerta': ('alerta_detalle','id_alerta',2)} %}
+{% call(r) tabla(cols, filas, enlaces=enl) %}
+  {% if r[9] == 'PENDIENTE' and puede('resolver_solicitud') %}
+  <form method="post" action="{{ url_for('resolver_solicitud', ids=r[0]) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input name="respuesta" placeholder="Respuesta al usuario" required>
+    <button name="decision" value="APROBAR">Aprobar</button>
+    <button name="decision" value="RECHAZAR" class="peligro">Rechazar</button>
+  </form>
+  {% endif %}
+{% endcall %}
+{% endblock %}

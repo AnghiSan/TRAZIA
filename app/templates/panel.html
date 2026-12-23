@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Hola, {{ session.nombre }}</h1>
+<p class="ayuda">{{ nombre_rol }}{% if session.estacion %} de la estación <b>{{ session.estacion }}</b>: solo ve lo que ocurre en su estación{% else %}: ve todas las estaciones{% endif %}.</p>
+<div class="kpis">
+  <div class="kpi"><div class="l">Cargas válidas hoy</div><div class="v">{{ k.cargas_hoy|num }}</div></div>
+  <div class="kpi"><div class="l">Litros despachados hoy</div><div class="v">{{ k.litros_hoy|num(1) }}</div></div>
+  <div class="kpi"><div class="l">Alertas generadas hoy</div><div class="v">{{ k.alertas_hoy|num }}</div></div>
+  <div class="kpi alerta"><div class="l">Cargas bloqueadas hoy</div><div class="v">{{ k.bloqueadas_hoy|num }}</div></div>
+  <div class="kpi alerta"><div class="l">Alertas abiertas</div><div class="v">{{ k.abiertas|num }}</div></div>
+  <div class="kpi"><div class="l">Solicitudes de desbloqueo pendientes</div><div class="v">{{ k.solicitudes|num }}</div></div>
+</div>
+<div class="tarjeta">
+  <h2>Accesos rápidos</h2>
+  {% for sec, items in menu %}{% for e, t in items if e != 'panel' %}<a class="btn sec" style="margin:0 6px 6px 0" href="{{ url_for(e) }}">{{ t }}</a>{% endfor %}{% endfor %}
+</div>
+<h2>Alertas abiertas más importantes</h2>
+{% if session.rol != 'AUDITORIA' %}
+{{ tabla(cols, alertas, enlaces={'Id Alerta': ('alerta_detalle','id_alerta',0)}) }}
+{% else %}{{ tabla(cols, alertas) }}{% endif %}
+{% endblock %}

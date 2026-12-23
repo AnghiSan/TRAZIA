@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Alertas{% endblock %}
+{% block contenido %}
+<h1>Alertas de cargas irregulares <span class="rf">RF-18, RF-19</span></h1>
+<form class="filtros" method="get">
+  <div><label>Estado</label><select name="estado">
+    {% for e in ['ABIERTAS','PENDIENTE','EN_REVISION','ATENDIDA','DESCARTADA','TODAS'] %}<option {{ 'selected' if e == estado }}>{{ e }}</option>{% endfor %}</select></div>
+  <div><label>Nivel de riesgo</label><select name="nivel"><option value="">Todos</option>
+    {% for n in ['CRITICO','ALTO','MEDIO','BAJO'] %}<option {{ 'selected' if n == nivel }}>{{ n }}</option>{% endfor %}</select></div>
+  {% if not fija %}<div><label>Estación</label><select name="estacion"><option value="">Todas</option>
+    {% for e in estaciones %}<option {{ 'selected' if e == estacion }}>{{ e }}</option>{% endfor %}</select></div>{% endif %}
+  <div><label>Placa</label><input name="placa" value="{{ f.placa or '' }}" style="width:110px"></div>
+  <div><label>Desde</label><input type="date" name="desde" value="{{ f.desde.strftime('%Y-%m-%d') }}"></div>
+  <div><label>Hasta</label><input type="date" name="hasta" value="{{ f.hasta.strftime('%Y-%m-%d') }}"></div>
+  <div class="botones"><button>Aplicar</button> <a class="btn sec" href="?">Limpiar</a>
+    <a class="btn sec" href="{{ url_for('exportar', clave='alertas', **q) }}">Descargar Excel (CSV)</a></div>
+</form>
+<p class="ayuda">{% if fija %}Estación {{ session.estacion }} · {% endif %}{{ filas|length }} alerta(s). Cada alerta bloqueó su carga en el momento. Ordenadas por nivel de riesgo. {% if session.rol != 'AUDITORIA' %}Haga clic en el número para ver el detalle y las cargas cercanas.{% endif %}</p>
+{% set enl = {} if session.rol == 'AUDITORIA' else {'Id Alerta': ('alerta_detalle','id_alerta',0)} %}
+{% if puede('revisar_alerta') %}
+{% call(r) tabla(cols, filas, enlaces=enl) %}
+  {% if r[11] in ('PENDIENTE','EN_REVISION') %}
+  <form method="post" action="{{ url_for('revisar_alerta', id_alerta=r[0]) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <select name="estado"><option>EN_REVISION</option><option>ATENDIDA</option><option>DESCARTADA</option></select>
+    <input name="observacion" placeholder="Observación"><button>Guardar</button>
+  </form>
+  {% endif %}
+{% endcall %}
+{% else %}{{ tabla(cols, filas, enlaces=enl) }}{% endif %}
+{% endblock %}

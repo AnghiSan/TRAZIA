@@ -1,0 +1,125 @@
+{% extends "base.html" %}{% block titulo %}Registrar carga{% endblock %}
+{% block contenido %}
+<h1>Registrar carga de combustible <span class="rf">RF-10, RF-11, CU-06</span></h1>
+
+{% if resultado %}
+  {% if resultado.estado == 'BLOQUEADA' %}
+  <div class="bloqueo">
+    <h2>⛔ CARGA BLOQUEADA · NO DESPACHAR</h2>
+    <div>Carga #{{ resultado.id }} de {{ resultado.litros|num(2) }} L para {{ resultado.quien }}. El motor de reglas generó
+      {{ resultado.alertas|length }} alerta(s) y la base bloqueó la carga y {{ 'a la persona' if 'bidones' in resultado.quien else 'el vehículo' }}:</div>
+    <ul>{% for a in resultado.alertas %}<li>{{ a }}</li>{% endfor %}</ul>
+    <div style="margin-top:8px;font-size:13px;opacity:.9">El usuario puede pedir el desbloqueo desde el portal; lo resuelve el supervisor de la estación.</div>
+  </div>
+  {% else %}
+  <div class="aprobado"><h2>✔ Carga #{{ resultado.id }} registrada</h2>
+    {{ resultado.litros|num(2) }} L para {{ resultado.quien }}. Sin alertas: puede despachar.</div>
+  {% endif %}
+{% endif %}
+
+<div class="pestanas">
+  <a href="{{ url_for('nueva_carga', tipo='VEHICULO') }}" class="{{ 'activo' if tipo == 'VEHICULO' }}">Carga a un vehículo</a>
+  <a href="{{ url_for('nueva_carga', tipo='BIDON') }}" class="{{ 'activo' if tipo == 'BIDON' }}">Carga en bidones</a>
+</div>
+
+<form class="filtros" method="get">
+  <input type="hidden" name="tipo" value="{{ tipo }}">
+  {% if tipo == 'VEHICULO' %}
+  <div><label>Placa o código RFID del vehículo</label>
+    <input name="buscar" value="{{ buscar }}" placeholder="Ej. 2345-ABC" autofocus required style="width:220px"></div>
+  <div class="botones"><button>Buscar vehículo</button></div>
+  {% else %}
+  <div><label>CI de la persona que compra en bidones</label>
+    <input name="buscar" value="{{ buscar }}" placeholder="Ej. 5566778" autofocus required style="width:220px"></div>
+  <div class="botones"><button>Buscar persona</button></div>
+  {% endif %}
+</form>
+
+{% macro datos_carga(placa, ci_sugerido, litros_max, bidones) -%}
+<div class="tarjeta">
+<h2>Datos de la carga</h2>
+<form method="post" class="grid" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="tipo" value="{{ tipo }}">
+  <input type="hidden" name="buscar" value="{{ buscar }}">
+  {% if placa %}<input type="hidden" name="placa" value="{{ placa }}">{% endif %}
+  <div><label>CI de quien carga</label><input name="ci" value="{{ ci_sugerido or '' }}" required></div>
+  <div><label>Código de huella simulado</label><input name="huella" type="password" required placeholder="Ej. HUELLA-{{ ci_sugerido or 'CI' }}"></div>
+  <div><label>Surtidor</label><select name="id_surtidor" required>
+    {% for i, t in surtidores %}<option value="{{ i }}">{{ t }}</option>{% else %}<option value="">No hay surtidores disponibles en su estación</option>{% endfor %}</select></div>
+  {% if bidones %}<div><label>Cantidad de bidones</label><input name="bidones" type="number" min="1" max="20" value="1" required></div>{% endif %}
+  <div><label>Litros</label><input name="cantidad_litros" type="number" step="0.01" min="0.01" {% if litros_max %}max="{{ litros_max }}"{% endif %} required></div>
+  <div><label>N° de factura</label><input name="nro_factura" required></div>
+  {% if es_dba %}<div><label>Fecha y hora (solo DBA, vacío = ahora)</label><input name="fecha_hora" type="datetime-local"></div>{% endif %}
+  <div class="acciones"><button>Verificar huella y registrar</button> <a class="btn sec" href="{{ url_for('nueva_carga', tipo=tipo) }}">Cancelar</a></div>
+</form>
+<p class="ayuda"><b>Huella simulada (prototipo):</b> no hay lector biométrico conectado. La verificación se simula con un código de demostración,
+  <code>HUELLA-</code> seguido del CI (por ejemplo <code>HUELLA-{{ ci_sugerido or '5566778' }}</code>); Oracle lo compara con el código registrado para esa persona (RF-11)
+  y, si no coincide, rechaza la carga. Una biometría real necesitaría un lector, un motor de comparación (matching) y pruebas de falsa aceptación y rechazo.</p>
+</div>
+{%- endmacro %}
+
+{% if veh %}
+{% set excede = veh.volumen_max_diario and veh.litros_24h >= veh.volumen_max_diario %}
+<div class="grid2">
+  <div class="tarjeta" {% if veh.estado != 'ACTIVO' %}style="border-left:4px solid var(--rojo)"{% endif %}>
+    <h2>Vehículo {{ veh.placa }} <span class="etq {{ veh.estado }}">{{ veh.estado }}</span></h2>
+    <dl class="ficha">
+      <dt>Marca / modelo</dt><dd>{{ veh.marca }} {{ veh.modelo }} {{ veh.anio }} {{ veh.color or '' }}</dd>
+      <dt>Código RFID</dt><dd>{{ veh.codigo_rfid or '—' }}</dd>
+      <dt>Tipo</dt><dd>{{ veh.tipo }}</dd>
+      <dt>Combustible</dt><dd>{{ veh.combustible }}</dd>
+      <dt>Tanque</dt><dd>{{ veh.capacidad_tanque|num(1) }} L</dd>
+      <dt>Propietario</dt><dd>{{ veh.propietario or 'Sin propietario vigente' }}
+        {% if veh.estado_propietario and veh.estado_propietario != 'ACTIVO' %}<span class="etq {{ veh.estado_propietario }}">{{ veh.estado_propietario }}</span>{% endif %}</dd>
+      {% if veh.motivo_bloqueo %}<dt>Motivo de bloqueo</dt><dd>{{ veh.motivo_bloqueo }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="tarjeta" {% if excede %}style="border-left:4px solid var(--ambar)"{% endif %}>
+    <h2>Últimas 24 horas</h2>
+    <div class="kpis" style="margin:0">
+      <div class="kpi"><div class="l">Litros cargados</div><div class="v">{{ veh.litros_24h|num(1) }}</div>
+        <div class="d">máximo diario del tipo: {{ veh.volumen_max_diario|num(0) if veh.volumen_max_diario else '—' }} L</div></div>
+      <div class="kpi"><div class="l">Cargas</div><div class="v">{{ veh.cargas_24h }}</div></div>
+    </div>
+    {% if excede %}<p class="msg alerta" style="margin-top:10px">Ya alcanzó su volumen diario. Si registra otra carga, el motor generará una alerta y la carga quedará BLOQUEADA.</p>{% endif %}
+  </div>
+</div>
+{% if veh.estado != 'ACTIVO' %}
+  <div class="bloqueo"><h2>⛔ Vehículo {{ veh.estado }}</h2>No se puede despachar. {{ veh.motivo_bloqueo or '' }}
+    <div style="margin-top:6px;font-size:13px">El propietario puede pedir el desbloqueo desde el portal del usuario.</div></div>
+{% else %}
+  {{ datos_carga(veh.placa, veh.ci_propietario, veh.capacidad_tanque * 2, False) }}
+{% endif %}
+{% endif %}
+
+{% if per %}
+<div class="grid2">
+  <div class="tarjeta" {% if per.estado != 'ACTIVO' %}style="border-left:4px solid var(--rojo)"{% endif %}>
+    <h2>{{ per.nombre }} <span class="etq {{ per.estado }}">{{ per.estado }}</span></h2>
+    <dl class="ficha">
+      <dt>CI</dt><dd>{{ per.ci }} {{ per.expedido }}</dd>
+      <dt>Huellas activas</dt><dd>{{ per.huellas }}{% if not per.huellas %} <span class="etq BLOQUEADO">SIN HUELLA</span>{% endif %}</dd>
+      {% if per.motivo_bloqueo %}<dt>Motivo de bloqueo</dt><dd>{{ per.motivo_bloqueo }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="tarjeta">
+    <h2>Bidones en las últimas 24 horas</h2>
+    <div class="kpis" style="margin:0">
+      <div class="kpi"><div class="l">Litros en bidones</div><div class="v">{{ per.litros_24h|num(1) }}</div></div>
+      <div class="kpi"><div class="l">Despachos</div><div class="v">{{ per.cargas_24h }}</div></div>
+    </div>
+    <p class="ayuda">{% for r in reglas_bidon %}{{ r[0] }} {{ r[1] }}: umbral {{ r[2]|num(0) }} en {{ r[3] }} h. {% endfor %}</p>
+  </div>
+</div>
+{% if per.estado != 'ACTIVO' %}
+  <div class="bloqueo"><h2>⛔ Persona {{ per.estado }}</h2>No se le puede vender en bidones. {{ per.motivo_bloqueo or '' }}</div>
+{% elif not per.huellas %}
+  <div class="msg error">Esta persona no tiene huella registrada. Debe registrarla en la estación antes de cargar.</div>
+{% else %}
+  {{ datos_carga(None, per.ci, 200, True) }}
+{% endif %}
+{% endif %}
+
+<p class="ayuda">La base valida la huella, el estado del vehículo, la persona, la estación y el surtidor, que el combustible coincida y que exista una subvención vigente.
+  Las reglas de detección se evalúan en el mismo momento: <b>si se genera cualquier alerta, la carga queda BLOQUEADA</b> y también el vehículo (o la persona, si es en bidones).</p>
+{% endblock %}

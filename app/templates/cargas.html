@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla, filtros %}{% block titulo %}Cargas{% endblock %}
+{% macro extra_cargas() -%}
+  {% if auditor %}
+  <div><label>Estado</label><select name="estado"><option value="">Todos</option>
+    {% for e in ['VALIDA','BLOQUEADA','ANULADA'] %}<option {{ 'selected' if f.estado == e }}>{{ e }}</option>{% endfor %}</select></div>
+  {% else %}
+  <div><label>CI conductor</label><input name="ci" value="{{ f.ci or '' }}" style="width:110px"></div>
+  <div><label>Estado</label><select name="estado"><option value="">Todos</option>
+    {% for e in ['VALIDA','BLOQUEADA','ANULADA'] %}<option {{ 'selected' if f.estado == e }}>{{ e }}</option>{% endfor %}</select></div>
+  {% endif %}
+{%- endmacro %}
+{% block contenido %}
+<h1>Cargas e historial <span class="rf">RF-12, RF-13, RF-21</span></h1>
+{{ filtros(f, op, ('fechas',) if auditor else ('fechas','est','comb','tipo','placa'), extra_cargas) }}
+{% if auditor %}
+  <p class="ayuda">Vista de auditoría: solo la tabla de cargas, sin datos personales (mínimo privilegio).</p>
+  {{ tabla(cols, filas) }}
+{% else %}
+  <div class="filtros" style="justify-content:space-between">
+    <span>{{ resumen.cargas|num }} cargas válidas · {{ resumen.litros|num(1) }} litros · <b style="color:var(--rojo)">{{ resumen.bloqueadas|num }} bloqueadas por alerta</b>{% if filas|length >= 500 %} · se muestran las 500 más recientes{% endif %}</span>
+    <a class="btn sec" href="{{ url_for('exportar', clave='cargas', **q) }}">Descargar Excel (CSV)</a>
+  </div>
+  {% if puede('anular_carga') %}
+  {% call(r) tabla(cols, filas, enlaces={'Placa': ('vehiculos','buscar',3)}) %}
+    {% if r[11] == 'VALIDA' %}
+    <form method="post" action="{{ url_for('anular_carga', id_carga=r[0]) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input name="motivo" placeholder="Motivo de anulación" required><button class="peligro">Anular</button>
+    </form>
+    {% endif %}
+  {% endcall %}
+  {% else %}{{ tabla(cols, filas, enlaces={'Placa': ('vehiculos','buscar',3)}) }}{% endif %}
+{% endif %}
+{% endblock %}

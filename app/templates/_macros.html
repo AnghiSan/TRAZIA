@@ -1,0 +1,65 @@
+{% set ETIQUETAS = ('Estado','Nivel Riesgo','Estado Alerta','Activa','Situacion','Estado Vehiculo','Estado Persona','Estado Carga') %}
+{% macro tabla(cols, filas, etiquetas=ETIQUETAS, enlaces={}) -%}
+{% if filas %}
+<div class="tabla-wrap"><table>
+<tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}{% if caller %}<th>Acción</th>{% endif %}</tr>
+{% for f in filas %}<tr>
+  {% for v in f %}{% set c = cols[loop.index0] %}
+    {% if c in enlaces and v is not none %}{% set e = enlaces[c] %}<td><a href="{{ url_for(e[0], **{e[1]: f[e[2]]}) }}">{{ v|fmt }}</a></td>
+    {% elif c in etiquetas and v %}<td><span class="etq {{ v }}">{{ v|replace('_',' ') }}</span></td>
+    {% elif v is number %}<td class="num">{{ v|fmt }}</td>
+    {% else %}<td>{{ v|fmt }}</td>{% endif %}
+  {% endfor %}
+  {% if caller %}<td>{{ caller(f) }}</td>{% endif %}
+</tr>{% endfor %}
+</table></div>
+{% else %}<div class="tabla-wrap vacio">No hay registros con estos filtros.</div>{% endif %}
+{%- endmacro %}
+
+{# Barra de filtros comun (RF-28). campos: lista de nombres a mostrar #}
+{% macro filtros(f, op, campos=('fechas','est','comb','tipo','placa'), extra=None) -%}
+<form class="filtros" method="get">
+  {% if 'fechas' in campos %}
+  <div><label>Desde</label><input type="date" name="desde" value="{{ f.desde.strftime('%Y-%m-%d') }}"></div>
+  <div><label>Hasta</label><input type="date" name="hasta" value="{{ f.hasta.strftime('%Y-%m-%d') }}"></div>
+  {% endif %}
+  {% if op and 'est' in campos %}
+  <div><label>Estación</label><select name="est"><option value="">Todas</option>
+    {% for i, t in op.estaciones %}<option value="{{ i }}" {{ 'selected' if f.est == i }}>{{ t }}</option>{% endfor %}</select></div>
+  {% endif %}
+  {% if op and 'comb' in campos %}
+  <div><label>Combustible</label><select name="comb"><option value="">Todos</option>
+    {% for i, t in op.combustibles %}<option value="{{ i }}" {{ 'selected' if f.comb == i }}>{{ t }}</option>{% endfor %}</select></div>
+  {% endif %}
+  {% if op and 'tipo' in campos %}
+  <div><label>Tipo de vehículo</label><select name="tipo"><option value="">Todos</option>
+    {% for i, t in op.tipos %}<option value="{{ i }}" {{ 'selected' if f.tipo == i }}>{{ t }}</option>{% endfor %}</select></div>
+  {% endif %}
+  {% if 'placa' in campos %}
+  <div><label>Placa</label><input name="placa" value="{{ f.placa or '' }}" placeholder="Ej. 2345-ABC" style="width:120px"></div>
+  {% endif %}
+  {% if extra %}{{ extra() }}{% endif %}
+  <div class="botones"><button>Aplicar</button> <a class="btn sec" href="?">Limpiar</a></div>
+</form>
+{%- endmacro %}
+
+{% macro barras(items, maximo, clave, etiqueta='etiqueta', color='') -%}
+<div class="barras">
+{% set paso = ((items|length) / 12)|round(0, 'ceil')|int or 1 %}
+{% for it in items %}
+  <div class="barra" title="{{ it[etiqueta] }}: {{ it[clave]|num }}">
+    <span class="valor">{{ it[clave]|num if it[clave] else '' }}</span>
+    <div class="col {{ color }}" style="height:{{ (100 * it[clave] / maximo)|round(1) if maximo else 0 }}%"></div>
+    {% if loop.index0 % paso == 0 or loop.last %}<span class="eti">{{ it[etiqueta] }}</span>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro horizontal(filas, titulo_col=0, valor_col=1) -%}
+{% set mx = (filas|map(attribute=valor_col)|max) if filas else 1 %}
+{% for fl in filas %}
+<div class="hbar"><span class="t">{{ fl[titulo_col] }}</span>
+  <span class="b"><i style="width:{{ (100 * fl[valor_col] / mx)|round(1) }}%"></i></span><b>{{ fl[valor_col]|num }}</b></div>
+{% else %}<p class="vacio">Sin datos.</p>{% endfor %}
+{%- endmacro %}

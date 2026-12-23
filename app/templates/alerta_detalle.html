@@ -1,0 +1,87 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Alerta #{{ a.id_alerta }}{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('alertas') }}">← Volver a alertas</a></p>
+<h1>Alerta #{{ a.id_alerta }} <span class="etq {{ a.nivel_riesgo }}">{{ a.nivel_riesgo }}</span>
+  <span class="etq {{ a.estado }}">{{ a.estado|replace('_',' ') }}</span> <span class="rf">CU-08</span></h1>
+
+<div class="grid2">
+  <div class="tarjeta">
+    <h2>Qué se detectó</h2>
+    <dl class="ficha">
+      <dt>Regla</dt><dd><b>{{ a.codigo }}</b> {{ a.regla }}</dd>
+      <dt>Descripción</dt><dd>{{ a.regla_desc or '—' }}</dd>
+      <dt>Tipo de alerta</dt><dd>{{ a.tipo_alerta }}</dd>
+      <dt>Ámbito / ventana</dt><dd>{{ a.ambito }} · {{ a.ventana_horas }} h</dd>
+      <dt>Valor detectado</dt><dd><b>{{ a.valor_detectado|num(2) }}</b> (umbral {{ a.valor_umbral|num(2) }})</dd>
+      <dt>Detalle</dt><dd>{{ a.detalle or '—' }}</dd>
+      <dt>Generada</dt><dd>{{ a.fecha_hora|fmt }}</dd>
+      {% if a.fecha_revision %}<dt>Revisada</dt><dd>{{ a.fecha_revision|fmt }} por {{ a.revisor }}</dd>{% endif %}
+      {% if a.observacion %}<dt>Observación</dt><dd>{{ a.observacion }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="tarjeta">
+    <h2>Carga que la originó</h2>
+    <dl class="ficha">
+      <dt>Carga</dt><dd>#{{ a.id_carga }} · {{ a.fecha_carga|fmt }} · <span class="etq {{ a.estado_carga }}">{{ a.estado_carga }}</span></dd>
+      <dt>Despacho</dt><dd>{% if a.tipo_despacho == 'BIDON' %}En {{ a.cantidad_bidones }} bidón(es){% else %}Al tanque del vehículo{% endif %}</dd>
+      <dt>Litros</dt><dd>{{ a.cantidad_litros|num(2) }} L{% if a.capacidad_tanque %} (tanque {{ a.capacidad_tanque|num(0) }} L){% endif %}</dd>
+      {% if a.motivo_anulacion %}<dt>Bloqueo</dt><dd>{{ a.motivo_anulacion }}</dd>{% endif %}
+      <dt>Estación</dt><dd>{{ a.estacion }} ({{ a.municipio }})</dd>
+      <dt>Verificación / factura</dt><dd>{{ a.metodo_verificacion }} · {{ a.nro_factura }}</dd>
+      {% if a.placa %}<dt>Vehículo</dt><dd><a href="{{ url_for('vehiculos', buscar=a.placa) }}">{{ a.placa }}</a> {{ a.marca }} {{ a.modelo }} · {{ a.tipo_vehiculo }}
+        <span class="etq {{ a.estado_vehiculo }}">{{ a.estado_vehiculo }}</span></dd>{% endif %}
+      <dt>Conductor</dt><dd>{{ a.conductor }} (CI {{ a.ci_conductor }}) <span class="etq {{ a.estado_conductor }}">{{ a.estado_conductor }}</span></dd>
+      <dt>Propietario</dt><dd>{{ a.propietario or '—' }}{% if a.ci_propietario %} (CI {{ a.ci_propietario }}){% endif %}</dd>
+      {% if a.motivo_bloqueo_persona %}<dt>Bloqueo de la persona</dt><dd>{{ a.motivo_bloqueo_persona }}</dd>{% endif %}
+      <dt>Historial</dt><dd>{{ otras.total }} alerta(s) en total, {{ otras.abiertas }} abierta(s)</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <h2>Cargas {{ 'del vehículo' if a.placa else 'en bidones de la persona' }} alrededor de esta (ventana de la regla y 24 h después)</h2>
+  {{ tabla(cols, cercanas) }}
+</div>
+<div class="tarjeta">
+  <h2>Solicitudes de desbloqueo del usuario</h2>
+  {% call(r) tabla(cs, solicitudes) %}
+    {% if r[3] == 'PENDIENTE' and puede('resolver_solicitud') %}
+    <form method="post" action="{{ url_for('resolver_solicitud', ids=r[0]) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="volver" value="{{ request.path }}">
+      <input name="respuesta" placeholder="Respuesta al usuario" required>
+      <button name="decision" value="APROBAR">Aprobar</button><button name="decision" value="RECHAZAR" class="peligro">Rechazar</button>
+    </form>{% endif %}
+  {% endcall %}
+</div>
+
+<div class="grid2">
+  {% if puede('revisar_alerta') and a.estado in ('PENDIENTE','EN_REVISION') %}
+  <div class="tarjeta">
+    <h2>Revisar alerta</h2>
+    <form method="post" action="{{ url_for('revisar_alerta', id_alerta=a.id_alerta) }}" class="grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="volver" value="{{ request.path }}">
+      <div><label>Nuevo estado</label><select name="estado"><option>EN_REVISION</option><option>ATENDIDA</option><option>DESCARTADA</option></select></div>
+      <div style="grid-column:1/-1"><label>Observación (obligatoria para cerrar o descartar)</label><input name="observacion" style="width:100%"></div>
+      <div class="acciones"><button>Guardar revisión</button></div>
+    </form>
+  </div>
+  {% endif %}
+  {% if puede('bloquear') %}
+  <div class="tarjeta">
+    <h2>Medidas</h2>
+    {% if a.id_vehiculo %}<form method="post" action="{{ url_for('estado_vehiculo', idv=a.id_vehiculo) }}" class="mini" style="margin-bottom:10px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="volver" value="{{ request.path }}">
+      <input type="hidden" name="estado" value="{{ 'ACTIVO' if a.estado_vehiculo == 'BLOQUEADO' else 'BLOQUEADO' }}">
+      <input name="motivo" placeholder="Motivo" value="{{ 'Alerta #' ~ a.id_alerta ~ ' ' ~ a.codigo if a.estado_vehiculo != 'BLOQUEADO' }}">
+      <button class="{{ 'sec' if a.estado_vehiculo == 'BLOQUEADO' else 'peligro' }}">{{ 'Desbloquear' if a.estado_vehiculo == 'BLOQUEADO' else 'Bloquear' }} vehículo {{ a.placa }}</button>
+    </form>{% endif %}
+    <form method="post" action="{{ url_for('estado_persona', idp=a.id_conductor) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="volver" value="{{ request.path }}">
+      <input type="hidden" name="estado" value="{{ 'ACTIVO' if a.estado_conductor == 'BLOQUEADO' else 'BLOQUEADO' }}">
+      <input name="motivo" placeholder="Motivo" value="{{ 'Alerta #' ~ a.id_alerta ~ ' ' ~ a.codigo if a.estado_conductor != 'BLOQUEADO' }}">
+      <button class="{{ 'sec' if a.estado_conductor == 'BLOQUEADO' else 'peligro' }}">{{ 'Desbloquear' if a.estado_conductor == 'BLOQUEADO' else 'Bloquear' }} conductor</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

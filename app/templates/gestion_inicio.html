@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block titulo %}Administración{% endblock %}
+{% block contenido %}
+<h1>Administración</h1>
+<p class="ayuda">Altas y cambios de estado de las tablas del sistema. Todo queda validado por las restricciones de la base de datos y registrado en Auditoría.</p>
+<div class="modulos">
+{% for g, mods in grupos.items() %}
+  <div class="tarjeta"><h2 style="margin-top:0">{{ g }}</h2>
+  {% for clave, titulo, n, rf in mods %}
+    <a class="modulo" href="{{ url_for('gestion_modulo', nombre=clave) }}"><span>{{ titulo }}{% if rf %} <span class="rf">{{ rf }}</span>{% endif %}</span><b>{{ n }}</b></a>
+  {% endfor %}
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

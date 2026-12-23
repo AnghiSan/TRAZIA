@@ -1,0 +1,22 @@
+{% extends "base_acceso.html" %}{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<p class="sub">{{ texto }}</p>
+<form method="post" autocomplete="off">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Carnet de identidad (CI)</label>
+  <input name="ci" required inputmode="numeric" maxlength="20" value="{{ datos.ci or '' }}">
+  <div class="fila2">
+    <div><label>Fecha de nacimiento</label><input name="fecha_nac" type="date" required value="{{ datos.fecha_nac or '' }}"></div>
+    <div><label>Celular registrado</label><input name="celular" required inputmode="tel" maxlength="20" value="{{ datos.celular or '' }}"></div>
+  </div>
+  <div class="fila2">
+    <div><label>Nueva contraseña</label><input name="clave" type="password" required minlength="8" autocomplete="new-password"></div>
+    <div><label>Repita la contraseña</label><input name="clave2" type="password" required minlength="8" autocomplete="new-password"></div>
+  </div>
+  <p class="ayuda">Mínimo 8 caracteres, con letras y números. Sus datos deben coincidir con los que registró la estación junto con su huella.</p>
+  <button class="btn-principal">{{ boton }}</button>
+</form>
+{% if recuperar %}<p class="ayuda" style="text-align:center;margin-top:14px">¿Trabaja en una estación o en la ANH? Pida al administrador de TRAZIA que restablezca su clave.</p>{% endif %}
+<a class="volver" href="{{ url_for('login') }}">Volver a iniciar sesión</a>
+{% endblock %}

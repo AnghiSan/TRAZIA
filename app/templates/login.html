@@ -1,0 +1,12 @@
+{% extends "base_acceso.html" %}{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<form method="post" autocomplete="on">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input name="identificador" placeholder="Correo electrónico o número de celular" aria-label="Correo electrónico o número de celular"
+         value="{{ identificador or '' }}" required autofocus autocomplete="username">
+  <input name="clave" type="password" placeholder="Contraseña" aria-label="Contraseña" required autocomplete="current-password">
+  <button class="btn-principal">Iniciar sesión</button>
+</form>
+<a class="enlace" href="{{ url_for('recuperar_cuenta') }}">¿Olvidaste tu contraseña?</a>
+<a class="btn btn-secundario" href="{{ url_for('cuenta_nueva') }}">Crear cuenta nueva</a>
+{% endblock %}

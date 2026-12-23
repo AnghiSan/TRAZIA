@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRAZIA · {% block titulo %}{% endblock %}</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/trazia.css') }}">
+</head>
+<body>
+<div class="app">
+  {% if session.usuario %}
+  <aside class="lateral">
+    <a class="logo" href="{{ url_for('panel') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="TRAZIA - Trazabilidad Inteligente de Abastecimientos"></a>
+    <nav>
+      {% set actual = {'alerta_detalle':'alertas','editar_persona':'personas','gestion_modulo':'gestion'}.get(request.endpoint, request.endpoint) %}
+      {% for sec, items in menu %}<div class="sec">{{ sec }}</div>
+        {% for e, t in items %}<a href="{{ url_for(e) }}" class="{{ 'activo' if e == actual }}">{{ t }}</a>{% endfor %}
+      {% endfor %}
+    </nav>
+  </aside>
+  {% endif %}
+  <div class="principal">
+    <header class="barra-sup">
+      {% if session.usuario %}
+        <span class="titulo">{{ self.titulo() }}</span>
+        <div class="usuario">
+          <div class="avatar">{{ (session.nombre or session.usuario)[:1] }}</div>
+          <div class="quien"><b>{{ session.nombre }}</b><span>{{ nombre_rol }}{% if session.estacion %} · {{ session.estacion }}{% endif %} · {{ session.usuario }}</span></div>
+          <a class="btn sec" href="{{ url_for('salir') }}">Salir</a>
+        </div>
+      {% else %}
+        <a class="marca-portal" href="{{ url_for('portal') if session.portal_id else url_for('login') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="TRAZIA"></a>
+        {% if session.portal_id %}
+        <div class="usuario">
+          <div class="quien"><b>Mi portal</b><span>CI {{ session.portal_ci }}</span></div>
+          <a class="btn sec" href="{{ url_for('portal_salir') }}">Salir</a>
+        </div>
+        {% endif %}
+      {% endif %}
+    </header>
+    <main>
+      {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in mensajes %}<div class="msg {{ cat }}">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      {% block contenido %}{% endblock %}
+    </main>
+    <div class="pie">TRAZIA · Trazabilidad Inteligente de Abastecimientos · datos de demostración ficticios</div>
+  </div>
+</div>
+</body>
+</html>

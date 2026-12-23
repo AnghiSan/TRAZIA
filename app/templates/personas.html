@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Personas{% endblock %}
+{% block contenido %}
+<h1>Personas <span class="rf">RF-01, RF-05</span></h1>
+<form class="filtros" method="get">
+  <div><label>Buscar (CI o nombre)</label><input name="buscar" value="{{ buscar }}" style="width:240px"></div>
+  <div class="botones"><button>Buscar</button> <a class="btn sec" href="?">Limpiar</a></div>
+</form>
+{% if session.rol == 'AUDITORIA' %}<p class="ayuda">Vista enmascarada: el CI y el teléfono se muestran ocultos (RS-06).</p>
+{% elif puede('editar_persona') %}
+<div class="tarjeta"><details><summary>+ Registrar persona</summary>
+<form method="post" class="grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div><label>CI</label><input name="ci" required></div>
+  <div><label>Complemento</label><input name="complemento" maxlength="5"></div>
+  <div><label>Expedido</label><select name="expedido">{% for d in ['LP','CB','SC','OR','PT','CH','TJ','BE','PD'] %}<option>{{ d }}</option>{% endfor %}</select></div>
+  <div><label>Nombres</label><input name="nombres" required></div>
+  <div><label>Apellido paterno</label><input name="apellido_paterno" required></div>
+  <div><label>Apellido materno</label><input name="apellido_materno"></div>
+  <div><label>Fecha de nacimiento</label><input name="fecha_nacimiento" type="date" required></div>
+  <div><label>Teléfono</label><input name="telefono"></div>
+  <div><label>Email</label><input name="email" type="email"></div>
+  <div><label>Dirección</label><input name="direccion"></div>
+  <div><label>Municipio</label><select name="id_municipio">{% for i, t in municipios %}<option value="{{ i }}">{{ t }}</option>{% endfor %}</select></div>
+  <div class="acciones"><button>Guardar persona</button></div>
+</form></details></div>
+{% endif %}
+{% if session.rol != 'AUDITORIA' and (puede('editar_persona') or puede('bloquear')) %}
+{% call(r) tabla(cols, filas) %}
+  <div class="mini">
+  {% if puede('editar_persona') %}<a class="btn sec" href="{{ url_for('editar_persona', idp=r[0]) }}">Editar</a>{% endif %}
+  {% if puede('bloquear') %}
+  <form method="post" action="{{ url_for('estado_persona', idp=r[0]) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <select name="estado">{% for e in ['ACTIVO','BLOQUEADO','INACTIVO'] %}<option {{ 'selected' if e == r[10] }}>{{ e }}</option>{% endfor %}</select>
+    <input name="motivo" placeholder="Motivo"><button>Cambiar</button>
+  </form>
+  {% endif %}
+  </div>
+{% endcall %}
+{% else %}{{ tabla(cols, filas) }}{% endif %}
+{% endblock %}

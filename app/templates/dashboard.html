@@ -1,0 +1,63 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla, filtros, barras, horizontal %}
+{% block titulo %}Dashboard{% endblock %}
+{% macro delta(actual, anterior, invertir=False) -%}
+  {% set d = var(actual, anterior) %}
+  {% if d is none %}<div class="d">{{ 'sin datos en el periodo anterior' if not anterior else '' }}</div>
+  {% else %}<div class="d {{ ('baja' if d > 0 else 'sube') if invertir else ('sube' if d > 0 else 'baja') }}">
+    {{ '▲' if d > 0 else ('▼' if d < 0 else '=') }} {{ d|abs|round(1) }}% vs periodo anterior ({{ anterior|num }})</div>{% endif %}
+{%- endmacro %}
+{% block contenido %}
+<h1>Dashboard gerencial <span class="rf">RF-27, RF-28, RF-29</span></h1>
+{{ filtros(f, op) }}
+<p class="ayuda">Periodo de {{ ndias }} día(s): {{ f.desde.strftime('%d/%m/%Y') }} al {{ f.hasta.strftime('%d/%m/%Y') }}.
+  Se compara con los {{ ndias }} días anteriores.</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="l">Cargas válidas</div><div class="v">{{ k.cargas|num }}</div>{{ delta(k.cargas, ka.cargas) }}</div>
+  <div class="kpi"><div class="l">Litros despachados</div><div class="v">{{ k.litros|num }}</div>{{ delta(k.litros, ka.litros) }}</div>
+  <div class="kpi"><div class="l">Monto cobrado (Bs)</div><div class="v">{{ k.cobrado|num }}</div>{{ delta(k.cobrado, ka.cobrado) }}</div>
+  <div class="kpi"><div class="l">Subvención del Estado (Bs)</div><div class="v">{{ k.subvencion|num }}</div>{{ delta(k.subvencion, ka.subvencion) }}</div>
+  <div class="kpi"><div class="l">Vehículos atendidos</div><div class="v">{{ k.vehiculos|num }}</div>{{ delta(k.vehiculos, ka.vehiculos) }}</div>
+  <div class="kpi"><div class="l">Litros por carga</div><div class="v">{{ k.litros_por_carga|num(1) }}</div>{{ delta(k.litros_por_carga, ka.litros_por_carga) }}</div>
+  <div class="kpi"><div class="l">Cargas anuladas</div><div class="v">{{ k.anuladas|num }}</div>{{ delta(k.anuladas, ka.anuladas, True) }}</div>
+  <div class="kpi"><div class="l">Alertas generadas</div><div class="v">{{ k.alertas|num }}</div>{{ delta(k.alertas, ka.alertas, True) }}</div>
+  <div class="kpi"><div class="l">% de cargas con alerta</div><div class="v">{{ k.pct_con_alerta|num(1) }}%</div>{{ delta(k.pct_con_alerta, ka.pct_con_alerta, True) }}</div>
+  <div class="kpi {{ 'alerta' if k.criticas_abiertas }}"><div class="l">Alertas alto/crítico abiertas</div><div class="v">{{ k.criticas_abiertas|num }}</div><div class="d">de {{ k.abiertas|num }} abiertas en el periodo</div></div>
+  <div class="kpi {{ 'alerta' if k.reincidentes }}"><div class="l">Vehículos reincidentes (2+ alertas)</div><div class="v">{{ k.reincidentes|num }}</div>{{ delta(k.reincidentes, ka.reincidentes, True) }}</div>
+  <div class="kpi {{ 'alerta' if k.estaciones_descuadre }}"><div class="l">Estaciones con descuadre</div><div class="v">{{ k.estaciones_descuadre|num }}</div><div class="d">balance volumétrico al {{ f.hasta.strftime('%d/%m') }}</div></div>
+</div>
+
+{% if criticas[1] or problemas %}
+<div class="tarjeta" style="border-left:4px solid var(--rojo)">
+  <h2>Situaciones críticas</h2>
+  {% if criticas[1] %}
+    <p class="ayuda">Alertas de riesgo alto o crítico sin cerrar:</p>
+    {{ tabla(criticas[0], criticas[1], enlaces={'Id Alerta': ('alerta_detalle','id_alerta',0)}) }}
+  {% endif %}
+  {% if problemas %}
+    <p class="ayuda" style="margin-top:12px">Estaciones con saldo negativo o diferencia contra el conteo físico:</p>
+    <div class="tabla-wrap"><table><tr><th>Estación</th><th>Combustible</th><th>Saldo estimado</th><th>Último conteo</th><th>Diferencia</th><th>Situación</th></tr>
+    {% for b in problemas %}<tr class="critico"><td>{{ b[1] }}</td><td>{{ b[2] }}</td><td class="num">{{ b[6]|num(1) }}</td><td class="num">{{ b[8]|num(1) if b[8] is not none }}</td><td class="num">{{ b[9]|num(1) if b[9] is not none }}</td><td><span class="etq {{ b[10] }}">{{ b[10]|replace('_',' ') }}</span></td></tr>{% endfor %}
+    </table></div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="grid2">
+  <div class="tarjeta"><h2>Litros despachados por {{ unidad }}</h2>{{ barras(serie, max_litros, 'litros') }}</div>
+  <div class="tarjeta"><h2>Alertas generadas por {{ unidad }}</h2>{{ barras(serie, max_alertas, 'alertas', color='rojo') }}</div>
+</div>
+
+<div class="grid2">
+  <div class="tarjeta"><h2>Alertas por regla</h2>{{ horizontal(por_regla) }}</div>
+  <div class="tarjeta"><h2>Alertas por nivel de riesgo</h2>{{ horizontal(por_nivel) }}</div>
+</div>
+
+<h2>Rankings</h2>
+<div class="grid2">
+  <div><h3>Vehículos con mayor consumo</h3>{{ tabla(top_veh[0], top_veh[1], enlaces={'Placa': ('cargas','placa',0)}) }}</div>
+  <div><h3>Propietarios con mayor consumo</h3>{{ tabla(top_prop[0], top_prop[1]) }}</div>
+</div>
+<h3>Estaciones con mayor movimiento</h3>{{ tabla(top_est[0], top_est[1]) }}
+<p class="ayuda" style="margin-top:16px">Más detalle y descarga a Excel en <a href="{{ url_for('reportes') }}">Reportes</a>.</p>
+{% endblock %}

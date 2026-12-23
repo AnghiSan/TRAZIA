@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Mi portal{% endblock %}
+{% block contenido %}
+{% if perfil %}
+<h1>{{ perfil[0] }} <span class="etq {{ perfil[2] }}">{{ perfil[2] }}</span></h1>
+<p class="ayuda">CI {{ perfil[1] }}. Aquí ve solo <b>sus</b> cargas y las de sus vehículos.{% if perfil[3] %} Motivo de bloqueo: {{ perfil[3] }}{% endif %}</p>
+{% endif %}
+<div class="pestanas">
+  <a href="#bloqueos">Bloqueos ({{ bloqueos|length }})</a><a href="#solicitudes">Mis solicitudes ({{ solicitudes|length }})</a>
+  <a href="#vehiculos">Mis vehículos ({{ vehiculos|length }})</a><a href="#cargas">Mi historial de cargas ({{ cargas|length }})</a>
+</div>
+
+<div class="tarjeta" id="bloqueos">
+  <h2>Cargas bloqueadas por alerta</h2>
+  {% if bloqueos %}
+  <p class="ayuda">Cuando el sistema detecta una carga irregular, la bloquea junto con el vehículo (o con usted, si fue en bidones).
+    Si cree que es un error, explique por qué y el supervisor de la estación lo revisará.</p>
+  {% for b in bloqueos %}
+  <div class="tarjeta" style="border-left:4px solid var(--rojo);margin-bottom:10px">
+    <b>Alerta #{{ b[0] }}</b> · {{ b[1]|fmt }} · {{ b[2] }} · Bloqueado: <b>{{ b[4] }}</b>
+    {% if b[3] %}<div class="ayuda">{{ b[3] }}</div>{% endif %}
+    {% if b[5] == 'PENDIENTE' %}<p><span class="etq PENDIENTE">SOLICITUD PENDIENTE</span> Ya pidió el desbloqueo; espere la respuesta.</p>
+    {% else %}
+    {% if b[5] == 'RECHAZADA' %}<p><span class="etq RECHAZADA">RECHAZADA</span> Su solicitud anterior fue rechazada; puede enviar otra con más datos.</p>{% endif %}
+    <form method="post" action="{{ url_for('portal_solicitar') }}" class="grid" style="margin-top:8px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="id_alerta" value="{{ b[0] }}">
+      <div style="grid-column:1/-1"><label>¿Por qué pide el desbloqueo? (mínimo 10 letras)</label>
+        <textarea name="justificacion" rows="2" minlength="10" required></textarea></div>
+      <div class="acciones"><button>Solicitar desbloqueo</button></div>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}<p class="vacio">No tiene bloqueos. Puede cargar combustible con normalidad.</p>{% endif %}
+</div>
+
+<div class="tarjeta" id="solicitudes"><h2>Mis solicitudes de desbloqueo</h2>{{ tabla(sc, solicitudes) }}</div>
+<div class="tarjeta" id="vehiculos"><h2>Mis vehículos</h2>{{ tabla(vc, vehiculos) }}</div>
+<div class="tarjeta" id="cargas"><h2>Mi historial de cargas</h2>{{ tabla(cc, cargas) }}</div>
+{% endblock %}

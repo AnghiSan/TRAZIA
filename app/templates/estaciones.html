@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla, filtros %}{% block titulo %}Estaciones{% endblock %}
+{% block contenido %}
+<h1>Estaciones y balance volumétrico <span class="rf">RF-06, RF-24, CU-10</span></h1>
+<h2>Estaciones de servicio</h2>
+{{ tabla(cols, filas) }}
+
+<h2 style="margin-top:24px">Balance por estación y combustible</h2>
+{{ filtros(f, op, ('fechas','est','comb')) }}
+<p class="ayuda">Saldo estimado = saldo inicial + recepciones − litros vendidos hasta el {{ f.hasta.strftime('%d/%m/%Y') }}.
+  Se compara con el último conteo físico: se marca <b>DESCUADRE</b> si la diferencia supera el {{ tol[0] }}% del saldo o {{ tol[1] }} litros.
+  {% if session.rol in ('DBA','ESTACION') %}Registre recepciones, saldos iniciales y conteos físicos en
+  <a href="{{ url_for('gestion_modulo', nombre='recepciones') }}">Administración → Recepciones</a>.{% endif %}</p>
+<div class="tabla-wrap"><table>
+<tr>{% for c in bcols[1:] %}<th>{{ c }}</th>{% endfor %}</tr>
+{% for b in bfilas %}<tr class="{{ 'critico' if b[-1] in ('DESCUADRE','SALDO_NEGATIVO') }}">
+  {% for v in b[1:] %}{% if loop.last %}<td><span class="etq {{ v }}">{{ v|replace('_',' ') }}</span></td>
+  {% elif v is number %}<td class="num">{{ v|num(1) }}</td>{% else %}<td>{{ v|fmt }}</td>{% endif %}{% endfor %}
+</tr>{% else %}<tr><td class="vacio" colspan="{{ bcols|length }}">Sin datos de inventario.</td></tr>{% endfor %}
+</table></div>
+<p style="margin-top:10px"><a class="btn sec" href="{{ url_for('exportar', clave='balance', **q) }}">Descargar balance (CSV)</a></p>
+{% endblock %}

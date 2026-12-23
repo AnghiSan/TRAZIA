@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% block titulo %}Editar persona{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('personas') }}">← Volver a personas</a></p>
+<h1>{{ p.nombres }} {{ p.apellido_paterno }} <span class="etq {{ p.estado }}">{{ p.estado }}</span> <span class="rf">RF-01</span></h1>
+<div class="tarjeta">
+<h2>Datos personales</h2>
+<form method="post" class="grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="ci" value="{{ p.ci }}">
+  <div><label>CI (no editable)</label><input value="{{ p.ci }}{{ '-' ~ p.complemento if p.complemento }} {{ p.expedido }}" disabled></div>
+  <div><label>Fecha de nacimiento</label><input value="{{ p.fecha_nacimiento.strftime('%d/%m/%Y') if p.fecha_nacimiento }}" disabled></div>
+  <div><label>Nombres</label><input name="nombres" value="{{ p.nombres }}" required></div>
+  <div><label>Apellido paterno</label><input name="apellido_paterno" value="{{ p.apellido_paterno }}" required></div>
+  <div><label>Apellido materno</label><input name="apellido_materno" value="{{ p.apellido_materno or '' }}"></div>
+  <div><label>Teléfono</label><input name="telefono" value="{{ p.telefono or '' }}"></div>
+  <div><label>Email</label><input name="email" type="email" value="{{ p.email or '' }}"></div>
+  <div><label>Dirección</label><input name="direccion" value="{{ p.direccion or '' }}"></div>
+  <div><label>Municipio</label><select name="id_municipio">{% for i, t in municipios %}<option value="{{ i }}" {{ 'selected' if i == p.id_municipio }}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="acciones"><button>Guardar cambios</button></div>
+</form>
+<p class="ayuda">Cada cambio queda registrado en Auditoría con el valor anterior y el nuevo.</p>
+</div>
+<div class="grid2">
+  <div class="tarjeta"><h2>Vehículos (propiedad)</h2>
+    {% if vehs %}<div class="tabla-wrap"><table><tr><th>Placa</th><th>Vehículo</th><th>Desde</th><th>Hasta</th><th>Documento</th><th>Estado</th></tr>
+    {% for v in vehs %}<tr><td><a href="{{ url_for('vehiculos', buscar=v[0]) }}">{{ v[0] }}</a></td><td>{{ v[1] }}</td><td>{{ v[2]|fmt }}</td><td>{{ v[3]|fmt }}</td><td>{{ v[4] or '' }}</td><td><span class="etq {{ v[5] }}">{{ v[5] }}</span></td></tr>{% endfor %}
+    </table></div>{% else %}<p class="vacio">No tiene vehículos registrados.</p>{% endif %}
+  </div>
+  <div class="tarjeta"><h2>Huellas digitales</h2>
+    {% if huellas %}<div class="tabla-wrap"><table><tr><th>Dedo</th><th>Calidad</th><th>Registro</th><th>Estado</th></tr>
+    {% for h in huellas %}<tr><td>{{ h[0] }}</td><td class="num">{{ h[1] }}</td><td>{{ h[2]|fmt }}</td><td><span class="etq {{ h[3] }}">{{ h[3] }}</span></td></tr>{% endfor %}
+    </table></div>{% else %}<p class="vacio">Sin huellas: esta persona NO puede cargar combustible hasta registrar una.</p>{% endif %}
+    {% if puede('registrar_huella') %}
+    <form method="post" action="{{ url_for('registrar_huella', idp=p.id_persona) }}" class="grid" style="margin-top:12px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div><label>Dedo</label><select name="dedo">{% for d in ['INDICE_DER','PULGAR_DER','MEDIO_DER','INDICE_IZQ','PULGAR_IZQ','MEDIO_IZQ'] %}<option>{{ d }}</option>{% endfor %}</select></div>
+      <div><label>Código de huella simulado</label><input name="plantilla" type="password" required placeholder="Ej. HUELLA-{{ p.ci }}"></div>
+      <div><label>Calidad (1-100)</label><input name="calidad" type="number" min="1" max="100" value="80"></div>
+      <div class="acciones"><button>Registrar huella</button></div>
+    </form>
+    <p class="ayuda"><b>Huella simulada:</b> no hay lector biométrico; se registra un código de demostración, <code>HUELLA-{{ p.ci }}</code>. Oracle guarda solo su hash SHA-256 y al cargar compara el código escrito con el registrado.</p>
+    {% endif %}
+  </div>
+  {% if puede('editar_persona') %}
+  <div class="tarjeta"><h2>Acceso al portal del usuario</h2>
+    <p class="ayuda">{% if p.clave_portal %}La persona ya tiene clave del portal. Puede cambiarla aquí.{% else %}Aún no tiene clave: créela para que pueda ver sus cargas y pedir desbloqueos.{% endif %}</p>
+    <form method="post" action="{{ url_for('clave_portal', idp=p.id_persona) }}" class="mini"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input name="clave" type="password" minlength="8" required placeholder="Clave (mín. 8, letras y números)"><button>Guardar clave</button>
+    </form>
+    <p class="ayuda">La persona entra en la pantalla de inicio de TRAZIA con su correo, celular o CI ({{ p.ci }}) y esta clave. También puede crear su cuenta sola con «Crear cuenta nueva».</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

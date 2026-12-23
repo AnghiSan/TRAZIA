@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}
+{% block titulo %}Dashboard (12 KPI){% endblock %}
+{% block contenido %}
+<h1>Dashboard de indicadores</h1>
+<p class="ayuda">12 indicadores, 3 por integrante del equipo. Cada uno sale de una vista de Oracle (su nombre aparece en la ficha),
+  así el cálculo se puede revisar con SQL. Datos al {{ hoy.strftime('%d/%m/%Y %H:%M') }}.</p>
+{% for n, nombre, area, codigos in integrantes %}
+<div class="integrante"><div class="n">{{ n }}</div><h2>{{ nombre }} · {{ area }}</h2></div>
+<div class="grid3">
+  {% for c in codigos %}{% set x = k[c] %}
+  <div class="tarjeta kpi-ficha">
+    <span class="cod">{{ c }}</span>
+    <h3>{{ x.titulo }}</h3>
+    <div class="cifra">{{ x.cifra }}</div>
+    <div class="ayuda">{{ x.sub }}</div>
+    {% if c == 'K11' %}
+      <div class="barras" style="height:140px">
+      {% set mx = x.barras|map(attribute=1)|max %}
+      {% for e, v, t in x.barras %}
+        <div class="barra" title="{{ e }}:00 · {{ t }} cargas"><div class="col" style="height:{{ (100 * v / mx)|round(1) if mx else 0 }}%"></div>
+          {% if loop.index0 % 3 == 0 %}<span class="eti">{{ e }}h</span>{% endif %}</div>
+      {% endfor %}</div>
+      <div class="ayuda" style="margin-top:22px">Por día: {% for d, v in x.por_dia %}{{ d }} {{ v|num }}{{ ' · ' if not loop.last }}{% endfor %}</div>
+    {% elif x.barras %}
+      <div style="margin-top:12px">
+      {% set mx = x.barras|map(attribute=1)|max %}
+      {% for e, v, t in x.barras %}
+        <div class="hbar" title="{{ e }}: {{ t }}"><span class="t">{{ e }}</span>
+          <span class="b"><i class="{{ 'rojo' if c == 'K04' }}" style="width:{{ (100 * v / mx)|round(1) if mx else 0 }}%"></i></span><b>{{ t }}</b></div>
+      {% endfor %}</div>
+    {% else %}<p class="vacio">Sin datos.</p>{% endif %}
+    <div class="nota">{{ x.nota }} <br><b>Decisión:</b> {{ decision[c] }}<br>Vista: <code>{{ x.vista }}</code></div>
+    <details style="margin-top:10px"><summary>Ver tabla</summary>{{ tabla(x.cols, x.filas) }}</details>
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

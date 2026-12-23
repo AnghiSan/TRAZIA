@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_macros.html" import tabla %}{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<h1>Auditoría de cambios <span class="rf">RF-33, RF-34, CU-14</span></h1>
+<form class="filtros" method="get">
+  <div><label>Desde</label><input type="date" name="desde" value="{{ f.desde.strftime('%Y-%m-%d') }}"></div>
+  <div><label>Hasta</label><input type="date" name="hasta" value="{{ f.hasta.strftime('%Y-%m-%d') }}"></div>
+  <div><label>Tabla</label><select name="tabla"><option value="">Todas</option>{% for t in tablas %}<option {{ 'selected' if t == p.tabla }}>{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Id de registro</label><input name="registro" type="number" value="{{ p.reg or '' }}" style="width:100px"></div>
+  <div><label>Operación</label><select name="operacion"><option value="">Todas</option>{% for o in ['INSERT','UPDATE','DELETE'] %}<option {{ 'selected' if o == p.op }}>{{ o }}</option>{% endfor %}</select></div>
+  <div><label>Usuario o id funcionario</label><input name="usuario" value="{{ p.usr or '' }}" style="width:140px"></div>
+  <div class="botones"><button>Aplicar</button> <a class="btn sec" href="?">Limpiar</a>
+    <a class="btn sec" href="{{ url_for('exportar', clave='historial', **q) }}">Descargar Excel (CSV)</a></div>
+</form>
+<p class="ayuda">{{ filas|length }} cambio(s){% if filas|length >= 500 %}, se muestran los 500 más recientes{% endif %}. El historial lo escriben los triggers de la base y nadie puede modificarlo ni borrarlo. «Fecha Evento» es cuándo ocurrió el hecho (en los datos históricos generados, la fecha simulada) y «Fecha Auditoria» cuándo Oracle lo registró. «Usuario Bd» muestra el usuario de conexión y el funcionario de la web; «Ip Origen», la IP del navegador.</p>
+{{ tabla(cols, filas) }}
+{% endblock %}
