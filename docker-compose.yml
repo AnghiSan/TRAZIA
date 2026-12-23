@@ -1,0 +1,68 @@
+# ============================================================================
+# TRAZIA - Docker Compose
+#   oracle : Oracle Database Free, datos en el volumen "trazia_oradata" (persisten
+#            aunque se borre el contenedor), puerto SOLO en 127.0.0.1 (no expuesto a Internet)
+#   app    : web Flask, puerto 5000 solo en 127.0.0.1; espera a que Oracle este sano
+#   caddy  : (opcional, perfil "https") proxy inverso con HTTPS automatico para la nube
+# Uso:
+#   bash deploy/instalar_bd.sh          crea .env, levanta Oracle e instala el esquema
+#   docker compose up -d --build app    levanta la web  -> http://localhost:5000
+#   docker compose --profile https up -d   (en la nube, con TRAZIA_DOMINIO en .env)
+# ============================================================================
+name: trazia
+
+services:
+  oracle:
+    image: ${ORACLE_IMAGE:-gvenzl/oracle-free:23.26.4}
+    container_name: ${ORACLE_CONTAINER:-trazia-oracle}
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Falta ORACLE_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:1521:1521"
+    volumes:
+      - trazia_oradata:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 20s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+    restart: unless-stopped
+    networks: [trazia_red]
+
+  app:
+    build: ./app
+    container_name: trazia-app
+    env_file: .env
+    environment:
+      TRAZIA_DB_DSN: oracle:1521/FREEPDB1
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      oracle:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [trazia_red]
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    container_name: trazia-caddy
+    environment:
+      TRAZIA_DOMINIO: ${TRAZIA_DOMINIO:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - trazia_caddy:/data
+    depends_on: [app]
+    restart: unless-stopped
+    networks: [trazia_red]
+
+volumes:
+  trazia_oradata:
+  trazia_caddy:
+
+networks:
+  trazia_red:

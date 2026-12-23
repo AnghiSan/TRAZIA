@@ -1,0 +1,11 @@
+# Proxy inverso con HTTPS automatico (Let's Encrypt) para TRAZIA en la nube.
+# Requisitos: TRAZIA_DOMINIO en .env apuntando a la IP del servidor, puertos 80 y 443 abiertos,
+# TRAZIA_HTTPS=1 en .env (cookies Secure). El puerto 1521 de Oracle NO se abre en el firewall.
+{$TRAZIA_DOMINIO} {
+    encode gzip
+    reverse_proxy app:5000
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        -Server
+    }
+}
