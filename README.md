@@ -95,8 +95,4 @@ Hay 1.067 **personas**; solo 62 son **funcionarios** con cuenta Oracle, y solo q
 - Persistencia: se borraron y recrearon los contenedores y quedaron las 66.920 cargas (`evidence/persistencia.txt`).
 - Informe completo en formato TST-xxx: `docs/informes/informe_pruebas.md`.
 
-## Pendiente (le toca al equipo)
 
-- **Despliegue en la nube con HTTPS: NO realizado.** Guía y lista de evidencias: `docs/guias/guia_nube.md`.
-- **Repositorio con los 4 integrantes** (ramas, pull requests, commits de cada uno): `docs/guias/guia_github.md`.
-- Nombres reales de los responsables en `docs/README.md` y en `.env`.
